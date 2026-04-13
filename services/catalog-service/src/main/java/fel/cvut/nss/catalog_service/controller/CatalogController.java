@@ -1,5 +1,9 @@
 package fel.cvut.nss.catalog_service.controller;
 
+import fel.cvut.nss.catalog_service.Model.BoardGame;
+import fel.cvut.nss.catalog_service.Model.Category;
+import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
+import fel.cvut.nss.catalog_service.dto.BoardGameResponseDTO;
 import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.dto.CategoryDTO;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
@@ -23,7 +27,7 @@ public class CatalogController {
         this.catalogService = catalogService;
     }
 
-    @PostMapping
+    @PostMapping("/categories")
     public ResponseEntity<Map<String, Object>> addNewCategory(@RequestBody CategoryDTO dto) {
         Category createdCategory = catalogService.addCategory(dto.name());
 
@@ -32,4 +36,16 @@ public class CatalogController {
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
+
+    @PostMapping("/board-games")
+    public ResponseEntity<Map<String, Object>> addBoardGame(@RequestBody BoardGameRequestDTO dto) {
+        BoardGame savedGame = catalogService.addBoardGame(dto);
+        BoardGameResponseDTO responseData = BoardGameResponseDTO.fromEntity(savedGame);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(responseData);
+
+        return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
+    }
+
 }
