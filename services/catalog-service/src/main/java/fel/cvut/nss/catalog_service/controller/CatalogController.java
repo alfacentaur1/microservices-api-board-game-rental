@@ -73,4 +73,20 @@ public class CatalogController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
+    @PostMapping("/board-games/{boardGameId}/categories/{categoryId}")
+    public ResponseEntity<Map<String, Object>> addBoardGameToCategory(
+            @PathVariable Long boardGameId,
+            @PathVariable Long categoryId) {
+
+        BoardGame game = catalogService.addBoardGameToCategory(boardGameId, categoryId);
+        BoardGameResponseDTO responseData = BoardGameResponseDTO.fromEntity(game);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(responseData);
+
+        return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
+    }
+
+
+
 }

@@ -104,4 +104,17 @@ public class CatalogService {
 
         return reviewRepository.save(review);
     }
+
+    @Transactional
+    public BoardGame addBoardGameToCategory(Long boardGameId, Long categoryId) {
+        BoardGame game = boardGameRepository.findById(boardGameId)
+                .orElseThrow(() -> new BoardGameNotFoundException(boardGameId));
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new CategoryNotFoundException("Category with id " + categoryId + " not found"));
+
+        game.getCategories().add(category);
+
+        return boardGameRepository.save(game);
+    }
 }
