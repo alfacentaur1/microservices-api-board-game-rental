@@ -1,0 +1,31 @@
+package fel.cvut.nss.user_service.controller;
+
+import fel.cvut.nss.user_service.dto.UserRequestDTO;
+import fel.cvut.nss.user_service.model.User;
+import fel.cvut.nss.user_service.service.UserService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<User> registerUser(@RequestBody UserRequestDTO dto) {
+        User user = userService.registerUser(dto);
+        return new ResponseEntity<>(user, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{userId}/karma/decrease")
+    public ResponseEntity<Void> decreaseKarma(@PathVariable Long userId) {
+        userService.decreaseKarma(userId);
+        return ResponseEntity.ok().build();
+    }
+}
