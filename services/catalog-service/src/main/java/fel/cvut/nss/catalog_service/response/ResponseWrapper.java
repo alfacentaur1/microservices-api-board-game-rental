@@ -11,6 +11,8 @@ public class ResponseWrapper {
         ERROR_INVALID_REQUEST_FORMAT,
         ERROR_ENDPOINT_NOT_FOUND,
         CATEGORY_ALREADY_EXISTS, ERROR_INTERNAL_SERVER_ERROR,
+        BOARD_GAME_ALREADY_IN_CATALOG,
+        CATEGORY_NOT_FOUND
     }
 
     public void setResponseInfoMessage(ResponseInfoCode code) {
