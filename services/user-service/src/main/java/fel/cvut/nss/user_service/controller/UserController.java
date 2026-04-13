@@ -1,5 +1,6 @@
 package fel.cvut.nss.user_service.controller;
 
+import fel.cvut.nss.user_service.dto.UserDetailDTO;
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.model.User;
 import fel.cvut.nss.user_service.service.UserService;
@@ -27,5 +28,11 @@ public class UserController {
     public ResponseEntity<Void> decreaseKarma(@PathVariable Long userId) {
         userService.decreaseKarma(userId);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserDetailDTO> getUserDetail(@PathVariable Long userId) {
+        UserDetailDTO detail = userService.getUserDetail(userId);
+        return ResponseEntity.ok(detail);
     }
 }
