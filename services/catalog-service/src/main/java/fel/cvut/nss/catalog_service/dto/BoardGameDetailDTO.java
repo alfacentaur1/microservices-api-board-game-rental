@@ -11,9 +11,10 @@ public record BoardGameDetailDTO(
         String manufacturer,
         BigDecimal price,
         List<String> categories,
-        List<ReviewDTO> reviews
+        List<ReviewDTO> reviews,
+        List<BoardGameItemDTO> warehouseItems
 ) {
-    public static BoardGameDetailDTO fromEntity(BoardGame game) {
+    public static BoardGameDetailDTO fromEntity(BoardGame game, List<BoardGameItemDTO> warehouseItems) {
         return new BoardGameDetailDTO(
                 game.getId(),
                 game.getName(),
@@ -25,7 +26,8 @@ public record BoardGameDetailDTO(
                         .toList(),
                 game.getReviews().stream()
                         .map(ReviewDTO::fromEntity)
-                        .toList()
+                        .toList(),
+                warehouseItems
         );
     }
 }

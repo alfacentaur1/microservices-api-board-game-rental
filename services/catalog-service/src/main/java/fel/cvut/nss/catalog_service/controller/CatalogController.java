@@ -64,4 +64,5 @@ public class CatalogController {
 
         return ResponseEntity.ok(wrapper.getResponse());
     }
+
 }
