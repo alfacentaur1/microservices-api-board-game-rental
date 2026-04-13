@@ -1,5 +1,11 @@
 package fel.cvut.nss.user_service.service;
 
+<<<<<<< HEAD
+import fel.cvut.nss.user_service.client.LoanServiceClient;
+import fel.cvut.nss.user_service.dto.LoanDTO;
+import fel.cvut.nss.user_service.dto.UserDetailDTO;
+=======
+>>>>>>> develop
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.exception.UserNotFoundException;
 import fel.cvut.nss.user_service.model.Address;
@@ -9,12 +15,16 @@ import fel.cvut.nss.user_service.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final LoanServiceClient loanServiceClient;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, LoanServiceClient loanServiceClient) {
         this.userRepository = userRepository;
+        this.loanServiceClient = loanServiceClient;
     }
 
     @Transactional
@@ -53,5 +63,15 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(userId));
         user.setKarma(user.getKarma() - 5);
         userRepository.save(user);
+    }
+
+    @Transactional
+    public UserDetailDTO getUserDetail(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
+
+        return UserDetailDTO.fromEntity(user, loans);
     }
 }
