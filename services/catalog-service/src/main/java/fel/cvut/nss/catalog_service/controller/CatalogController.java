@@ -2,18 +2,15 @@ package fel.cvut.nss.catalog_service.controller;
 
 import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
+import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
 import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
 import fel.cvut.nss.catalog_service.dto.BoardGameResponseDTO;
-import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.dto.CategoryDTO;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
 import fel.cvut.nss.catalog_service.service.CatalogService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -48,4 +45,23 @@ public class CatalogController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
+    @DeleteMapping("/reviews/{reviewId}")
+    public ResponseEntity<Map<String, Object>> removeReview(@PathVariable Long reviewId) {
+        catalogService.removeReview(reviewId);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.SUCCESS);
+
+        return ResponseEntity.ok(wrapper.getResponse());
+    }
+
+    @GetMapping("/board-games/{gameId}")
+    public ResponseEntity<Map<String, Object>> getBoardGameDetail(@PathVariable Long gameId) {
+        BoardGameDetailDTO detail = catalogService.getBoardGameDetail(gameId);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(detail);
+
+        return ResponseEntity.ok(wrapper.getResponse());
+    }
 }

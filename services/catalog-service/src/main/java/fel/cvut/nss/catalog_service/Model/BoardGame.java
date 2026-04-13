@@ -5,10 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Getter
@@ -33,8 +30,13 @@ public class BoardGame {
     @OneToMany(mappedBy = "boardGame", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Review> reviews = new ArrayList<>();
 
-    //to be fetched from warehouse service
-    //private List<Integer> WarehouseItemIds;
+    @ElementCollection
+    @CollectionTable(
+            name = "board_game_warehouse_items",
+            joinColumns = @JoinColumn(name = "board_game_id")
+    )
+    @Column(name = "warehouse_item_id")
+    private Set<Integer> warehouseItemIds = new HashSet<>();
 
     public void addReview(Review review) {
         reviews.add(review);
