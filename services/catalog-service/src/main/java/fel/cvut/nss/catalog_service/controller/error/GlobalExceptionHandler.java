@@ -56,5 +56,5 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
     }
-    
+
 }
