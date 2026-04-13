@@ -4,8 +4,10 @@ import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.Model.Review;
 import fel.cvut.nss.catalog_service.client.UserServiceClient;
-import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
+import fel.cvut.nss.catalog_service.client.WarehouseServiceClient;
 import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
+import fel.cvut.nss.catalog_service.dto.BoardGameItemDTO;
+import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
 import fel.cvut.nss.catalog_service.exception.BoardGameNotFoundException;
 import fel.cvut.nss.catalog_service.exception.CategoryAlreadyExistsException;
 import fel.cvut.nss.catalog_service.exception.CategoryNotFoundException;
@@ -18,6 +20,7 @@ import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,12 +31,14 @@ public class CatalogService {
     private final BoardGameRepository boardGameRepository;
     private final ReviewRepository reviewRepository;
     private final UserServiceClient userServiceClient;
+    private final WarehouseServiceClient warehouseServiceClient;
 
-    public CatalogService(CategoryRepository categoryRepository, BoardGameRepository boardGameRepository, ReviewRepository reviewRepository, UserServiceClient userServiceClient) {
+    public CatalogService(CategoryRepository categoryRepository, BoardGameRepository boardGameRepository, ReviewRepository reviewRepository, UserServiceClient userServiceClient, WarehouseServiceClient warehouseServiceClient) {
         this.categoryRepository = categoryRepository;
         this.boardGameRepository = boardGameRepository;
         this.reviewRepository = reviewRepository;
         this.userServiceClient = userServiceClient;
+        this.warehouseServiceClient = warehouseServiceClient;
     }
 
     @Transactional
@@ -80,6 +85,9 @@ public class CatalogService {
     public BoardGameDetailDTO getBoardGameDetail(Long gameId) {
         BoardGame game = boardGameRepository.findById(gameId)
                 .orElseThrow(() -> new BoardGameNotFoundException(gameId));
-        return BoardGameDetailDTO.fromEntity(game);
+
+        List<BoardGameItemDTO> items = warehouseServiceClient.getItemsForGame(gameId);
+
+        return BoardGameDetailDTO.fromEntity(game, items);
     }
 }
