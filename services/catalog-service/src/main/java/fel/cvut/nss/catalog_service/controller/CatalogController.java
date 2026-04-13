@@ -2,10 +2,8 @@ package fel.cvut.nss.catalog_service.controller;
 
 import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
-import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
-import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
-import fel.cvut.nss.catalog_service.dto.BoardGameResponseDTO;
-import fel.cvut.nss.catalog_service.dto.CategoryDTO;
+import fel.cvut.nss.catalog_service.Model.Review;
+import fel.cvut.nss.catalog_service.dto.*;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
 import fel.cvut.nss.catalog_service.service.CatalogService;
 import org.springframework.http.HttpStatus;
@@ -63,6 +61,16 @@ public class CatalogController {
         wrapper.setData(detail);
 
         return ResponseEntity.ok(wrapper.getResponse());
+    }
+
+    @PostMapping("/reviews")
+    public ResponseEntity<Map<String, Object>> addReview(@RequestBody ReviewRequestDTO dto) {
+        Review review = catalogService.addReview(dto);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(review);
+
+        return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
 }

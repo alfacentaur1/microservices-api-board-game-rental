@@ -4,10 +4,11 @@ import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.Model.Review;
 import fel.cvut.nss.catalog_service.client.UserServiceClient;
-import fel.cvut.nss.catalog_service.client.WarehouseServiceClient;
 import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
-import fel.cvut.nss.catalog_service.dto.BoardGameItemDTO;
 import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
+import fel.cvut.nss.catalog_service.dto.ReviewRequestDTO;
+import fel.cvut.nss.catalog_service.client.WarehouseServiceClient;
+import fel.cvut.nss.catalog_service.dto.BoardGameItemDTO;
 import fel.cvut.nss.catalog_service.exception.BoardGameNotFoundException;
 import fel.cvut.nss.catalog_service.exception.CategoryAlreadyExistsException;
 import fel.cvut.nss.catalog_service.exception.CategoryNotFoundException;
@@ -85,9 +86,22 @@ public class CatalogService {
     public BoardGameDetailDTO getBoardGameDetail(Long gameId) {
         BoardGame game = boardGameRepository.findById(gameId)
                 .orElseThrow(() -> new BoardGameNotFoundException(gameId));
+        return BoardGameDetailDTO.fromEntity(game);
+    }
 
-        List<BoardGameItemDTO> items = warehouseServiceClient.getItemsForGame(gameId);
+    @Transactional
+    public Review addReview(ReviewRequestDTO dto) {
+        BoardGame game = boardGameRepository.findById(dto.boardGameId())
+                .orElseThrow(() -> new BoardGameNotFoundException(dto.boardGameId()));
 
-        return BoardGameDetailDTO.fromEntity(game, items);
+        Review review = new Review();
+        review.setComment(dto.comment());
+        review.setValue(dto.value());
+        review.setUserId(dto.userId());
+        review.setCreatedAt((int) (System.currentTimeMillis() / 1000));
+
+        game.addReview(review);
+
+        return reviewRepository.save(review);
     }
 }
