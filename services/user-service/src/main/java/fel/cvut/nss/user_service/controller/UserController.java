@@ -5,6 +5,7 @@ import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.dto.UserUpdateDTO;
 import fel.cvut.nss.user_service.model.User;
 import fel.cvut.nss.user_service.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<User> registerUser(@RequestBody UserRequestDTO dto) {
+    public ResponseEntity<User> registerUser(@Valid @RequestBody UserRequestDTO dto) {
         User user = userService.registerUser(dto);
         return new ResponseEntity<>(user, HttpStatus.CREATED);
     }
@@ -40,7 +41,7 @@ public class UserController {
     @PutMapping("/{userId}")
     public ResponseEntity<UserDetailDTO> updateUserDetail(
             @PathVariable Long userId,
-            @RequestBody UserUpdateDTO dto) {
+            @Valid @RequestBody UserUpdateDTO dto) {
         UserDetailDTO detail = userService.updateUserDetail(userId, dto);
         return ResponseEntity.ok(detail);
     }

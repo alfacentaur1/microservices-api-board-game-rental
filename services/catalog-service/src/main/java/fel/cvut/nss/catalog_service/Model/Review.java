@@ -1,6 +1,7 @@
 package fel.cvut.nss.catalog_service.Model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,13 +9,18 @@ import lombok.Setter;
 @Setter
 @Getter
 public class Review {
-    @Id
-    @GeneratedValue
+    @Id @GeneratedValue
     private Long id;
+
+    @NotBlank
     private String comment;
+
     private Integer createdAt;
+
+    @NotNull @Min(1) @Max(5)
     private Integer value;
 
+    @NotNull
     private Long userId;
 
     @ManyToOne(fetch = FetchType.LAZY)

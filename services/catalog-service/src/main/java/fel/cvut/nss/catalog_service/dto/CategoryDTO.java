@@ -1,9 +1,8 @@
 package fel.cvut.nss.catalog_service.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 public record CategoryDTO(
-        @NotNull
+        @NotBlank(message = "Category name cannot be empty")
         String name
-) {
-}
+) {}

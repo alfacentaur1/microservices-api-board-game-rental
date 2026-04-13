@@ -1,6 +1,7 @@
 package fel.cvut.nss.catalog_service.Model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,12 +12,20 @@ import java.util.*;
 @Getter
 @Setter
 public class BoardGame {
-    @Id
-    @GeneratedValue
+    @Id @GeneratedValue
     private Long id;
+
+    @NotBlank
     private String description;
+
+    @NotBlank
     private String manufacturer;
+
+    @NotBlank
+    @Column(unique = true, nullable = false)
     private String name;
+
+    @NotNull @Positive
     private BigDecimal price;
 
     @ManyToMany

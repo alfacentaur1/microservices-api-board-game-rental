@@ -14,7 +14,7 @@ public record BoardGameDetailDTO(
         List<ReviewDTO> reviews,
         List<BoardGameItemDTO> warehouseItems
 ) {
-    public static BoardGameDetailDTO fromEntity(BoardGame game, List<BoardGameItemDTO> warehouseItems) {
+    public static BoardGameDetailDTO fromEntity(BoardGame game) {
         return new BoardGameDetailDTO(
                 game.getId(),
                 game.getName(),
@@ -27,7 +27,7 @@ public record BoardGameDetailDTO(
                 game.getReviews().stream()
                         .map(ReviewDTO::fromEntity)
                         .toList(),
-                warehouseItems
+                List.of()
         );
     }
 }

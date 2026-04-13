@@ -1,6 +1,7 @@
 package fel.cvut.nss.user_service.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,11 +16,17 @@ public class User {
     @GeneratedValue
     private Long id;
 
+    @Email
+    @NotBlank
     @Column(unique = true, nullable = false)
     private String email;
 
+    @NotBlank
+    @Size(min = 3)
     @Column(unique = true, nullable = false)
     private String username;
+
+    @PositiveOrZero
     private Integer karma;
     private String phoneNumber;
 

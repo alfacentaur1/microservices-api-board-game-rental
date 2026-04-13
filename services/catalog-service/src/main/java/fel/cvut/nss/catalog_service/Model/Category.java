@@ -1,8 +1,10 @@
 package fel.cvut.nss.catalog_service.Model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,9 +14,11 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Category {
-    @Id
-    @GeneratedValue
+    @Id @GeneratedValue
     private Long id;
+
+    @NotBlank
+    @Column(unique = true, nullable = false)
     private String name;
 
     public Category(String name) {

@@ -6,6 +6,7 @@ import fel.cvut.nss.catalog_service.Model.Review;
 import fel.cvut.nss.catalog_service.dto.*;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
 import fel.cvut.nss.catalog_service.service.CatalogService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class CatalogController {
     }
 
     @PostMapping("/categories")
-    public ResponseEntity<Map<String, Object>> addNewCategory(@RequestBody CategoryDTO dto) {
+    public ResponseEntity<Map<String, Object>> addNewCategory(@Valid @RequestBody CategoryDTO dto) {
         Category createdCategory = catalogService.addCategory(dto.name());
 
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -33,7 +34,7 @@ public class CatalogController {
     }
 
     @PostMapping("/board-games")
-    public ResponseEntity<Map<String, Object>> addBoardGame(@RequestBody BoardGameRequestDTO dto) {
+    public ResponseEntity<Map<String, Object>> addBoardGame(@Valid @RequestBody BoardGameRequestDTO dto) {
         BoardGame savedGame = catalogService.addBoardGame(dto);
         BoardGameResponseDTO responseData = BoardGameResponseDTO.fromEntity(savedGame);
 
@@ -64,7 +65,7 @@ public class CatalogController {
     }
 
     @PostMapping("/reviews")
-    public ResponseEntity<Map<String, Object>> addReview(@RequestBody ReviewRequestDTO dto) {
+    public ResponseEntity<Map<String, Object>> addReview(@Valid @RequestBody ReviewRequestDTO dto) {
         Review review = catalogService.addReview(dto);
 
         ResponseWrapper wrapper = new ResponseWrapper();
