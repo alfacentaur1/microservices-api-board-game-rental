@@ -7,14 +7,16 @@ public record UserDetailDTO(
         String username,
         String phoneNumber,
         Integer karma,
-        List<LoanDTO> loans
-) {
+        List<LoanDTO> loans,
+        AddressDTO address
+        ) {
     public static UserDetailDTO fromEntity(User user, List<LoanDTO> loans) {
         return new UserDetailDTO(
-                user.getUsername(),
-                user.getPhoneNumber(),
-                user.getKarma(),
-                loans
-        );
+                        user.getUsername(),
+                        user.getPhoneNumber(),
+                        user.getKarma(),
+                loans,
+                AddressDTO.fromEntity(user.getAddress())
+                );
     }
 }
