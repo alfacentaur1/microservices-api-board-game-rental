@@ -15,10 +15,10 @@ public class Review {
     private Integer createdAt;
     private Integer value;
 
-    //to be fetched from user service
-    //private Integer userId;
+    private Long userId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "board_game_id")
     private BoardGame boardGame;
+
 }

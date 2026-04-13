@@ -12,7 +12,10 @@ public class ResponseWrapper {
         ERROR_ENDPOINT_NOT_FOUND,
         CATEGORY_ALREADY_EXISTS, ERROR_INTERNAL_SERVER_ERROR,
         BOARD_GAME_ALREADY_IN_CATALOG,
-        CATEGORY_NOT_FOUND
+        CATEGORY_NOT_FOUND,
+        SUCCESS,
+        REVIEW_NOT_FOUND,
+        BOARD_GAME_NOT_FOUND
     }
 
     public void setResponseInfoMessage(ResponseInfoCode code) {

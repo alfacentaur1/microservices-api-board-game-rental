@@ -2,27 +2,39 @@ package fel.cvut.nss.catalog_service.service;
 
 import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
+import fel.cvut.nss.catalog_service.Model.Review;
+import fel.cvut.nss.catalog_service.client.UserServiceClient;
 import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
+import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
+import fel.cvut.nss.catalog_service.exception.BoardGameNotFoundException;
 import fel.cvut.nss.catalog_service.exception.CategoryAlreadyExistsException;
 import fel.cvut.nss.catalog_service.exception.CategoryNotFoundException;
-import fel.cvut.nss.catalog_service.Model.Category;
-import fel.cvut.nss.catalog_service.exception.CategoryAlreadyExistsException;
+import fel.cvut.nss.catalog_service.exception.ReviewNotFoundException;
 import fel.cvut.nss.catalog_service.repository.BoardGameRepository;
 import fel.cvut.nss.catalog_service.repository.CategoryRepository;
+import fel.cvut.nss.catalog_service.repository.ReviewRepository;
 import jakarta.transaction.Transactional;
+import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Log
 @Service
 public class CatalogService {
     private final CategoryRepository categoryRepository;
     private final BoardGameRepository boardGameRepository;
+    private final ReviewRepository reviewRepository;
+    private final UserServiceClient userServiceClient;
 
-    public CatalogService(CategoryRepository categoryRepository, BoardGameRepository boardGameRepository) {
+    public CatalogService(CategoryRepository categoryRepository, BoardGameRepository boardGameRepository, ReviewRepository reviewRepository, UserServiceClient userServiceClient) {
         this.categoryRepository = categoryRepository;
         this.boardGameRepository = boardGameRepository;
+        this.reviewRepository = reviewRepository;
+        this.userServiceClient = userServiceClient;
+    }
 
     @Transactional
     public Category addCategory(String name) {
@@ -52,5 +64,22 @@ public class CatalogService {
             game.setCategories(categories);
         }
         return boardGameRepository.save(game);
+    }
+
+    @Transactional
+    public void removeReview(Long reviewId) {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ReviewNotFoundException(reviewId));
+        Long authorId = review.getUserId();
+
+        reviewRepository.delete(review);
+        //remote call to user service to decrease karma of the review author
+        userServiceClient.decreaseKarma(authorId);
+    }
+
+    public BoardGameDetailDTO getBoardGameDetail(Long gameId) {
+        BoardGame game = boardGameRepository.findById(gameId)
+                .orElseThrow(() -> new BoardGameNotFoundException(gameId));
+        return BoardGameDetailDTO.fromEntity(game);
     }
 }
