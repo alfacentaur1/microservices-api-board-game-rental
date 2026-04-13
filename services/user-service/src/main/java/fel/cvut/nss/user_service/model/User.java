@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -14,10 +15,13 @@ public class User {
     @GeneratedValue
     private Long id;
 
+    @Column(unique = true, nullable = false)
     private String email;
+
+    @Column(unique = true, nullable = false)
+    private String username;
     private Integer karma;
     private String phoneNumber;
-    private String username;
 
     @Enumerated(EnumType.STRING)
     private USER_ROLE userRole;
@@ -25,9 +29,13 @@ public class User {
     @JoinColumn(name = "address_id", referencedColumnName = "id")
     private Address address;
 
-    //to be fetched from loan service
-    //private List<Integer> BoardGameLoanIds;
+    @ElementCollection
+    @CollectionTable(name = "user_board_game_loans", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "loan_id")
+    private List<Integer> boardGameLoanIds = new ArrayList<>();
 
-    //to be fetched from catalog service
-    //private List<Integer> ReviewIds;
+    @ElementCollection
+    @CollectionTable(name = "user_reviews", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "review_id")
+    private List<Integer> reviewIds = new ArrayList<>();
 }
