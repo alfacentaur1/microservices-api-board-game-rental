@@ -1,12 +1,11 @@
 package fel.cvut.nss.user_service.service;
 
-<<<<<<< HEAD
 import fel.cvut.nss.user_service.client.LoanServiceClient;
 import fel.cvut.nss.user_service.dto.LoanDTO;
 import fel.cvut.nss.user_service.dto.UserDetailDTO;
-=======
->>>>>>> develop
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
+import fel.cvut.nss.user_service.dto.UserUpdateDTO;
+import fel.cvut.nss.user_service.exception.UserAlreadyExistsException;
 import fel.cvut.nss.user_service.exception.UserNotFoundException;
 import fel.cvut.nss.user_service.model.Address;
 import fel.cvut.nss.user_service.model.USER_ROLE;
@@ -30,10 +29,10 @@ public class UserService {
     @Transactional
     public User registerUser(UserRequestDTO dto) {
         if(userRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException("Email already in use");
+            throw new UserAlreadyExistsException("Email already in use");
         }
-        if(userRepository.findByUsername(dto.username()).isPresent()) {
-            throw new IllegalArgumentException("Username already in use");
+        if(userRepository.existsByUsername(dto.username())) {
+            throw new UserAlreadyExistsException("Username already in use");
         }
 
         User user = new User();
@@ -74,4 +73,30 @@ public class UserService {
 
         return UserDetailDTO.fromEntity(user, loans);
     }
+
+    @Transactional
+    public UserDetailDTO updateUserDetail(Long userId, UserUpdateDTO dto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        user.setPhoneNumber(dto.phoneNumber());
+
+        Address address = user.getAddress();
+        if (address == null) {
+            address = new Address();
+            user.setAddress(address);
+        }
+        address.setCity(dto.city());
+        address.setCountry(dto.country());
+        address.setPostalCode(dto.postalCode());
+        address.setStreet(dto.street());
+        address.setStreetNumber(dto.streetNumber());
+
+        userRepository.save(user);
+
+        List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
+        return UserDetailDTO.fromEntity(user, loans);
+    }
+
+    //TODO - register user
 }
