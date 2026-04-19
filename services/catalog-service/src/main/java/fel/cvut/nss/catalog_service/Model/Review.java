@@ -18,6 +18,7 @@ public class Review {
     private Integer createdAt;
 
     @NotNull @Min(1) @Max(5)
+    @Column(name = "review_value")
     private Integer value;
 
     @NotNull
