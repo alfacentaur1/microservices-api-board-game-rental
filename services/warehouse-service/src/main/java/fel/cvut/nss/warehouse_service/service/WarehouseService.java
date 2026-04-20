@@ -25,8 +25,21 @@ public class WarehouseService {
         this.boardGameItemRepository = boardGameItemRepository;
     }
 
+    @Transactional
+    public boolean updateWarehouse(Warehouse warehouse) {
+        try {
+            warehouseRepository.save(warehouse);
+            return true;
+        }
+        catch (DataAccessException e) {
+            return false;
+        }
+    }
+
     @Transactional(readOnly = true)
-    public Warehouse getWarehouse(Long id) {
-        return warehouseRepository.findById(id).orElseThrow(ObjectNotFoundException::new);
+    public List<BoardGameItem> getFilteredBoardGameItems(Long warehouseId) {
+        return boardGameItemRepository.findAll().stream()
+                .filter(bgi -> bgi.getWarehouse().getId().equals(warehouseId))
+                .toList();
     }
 }

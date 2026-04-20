@@ -27,14 +27,18 @@ public class WarehouseController {
         this.warehouseService = warehouseService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getWarehouse(Long id) {
-        ResponseWrapper wrapper = new ResponseWrapper();
+    @PutMapping("/")
+    public ResponseEntity<Map<String, Object>> editWarehouse (@RequestBody WarehouseRequestDTO warehouseRequestDTO) {
         try {
-            wrapper.setData(new WarehouseResponseDTO(warehouseService.getWarehouse(id)));
-            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
-        } catch (ObjectNotFoundException exception) {
-            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
+            boolean result = warehouseService.updateWarehouse(
+                    warehouseRequestDTO.toEntity(
+                            warehouseService.getFilteredBoardGameItems(warehouseRequestDTO.id())
+                    )
+            );
+            return new ResponseEntity<>(result ? HttpStatus.OK : HttpStatus.FORBIDDEN);
+        }
+        catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 }
