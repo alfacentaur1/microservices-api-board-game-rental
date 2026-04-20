@@ -25,8 +25,13 @@ public class WarehouseService {
         this.boardGameItemRepository = boardGameItemRepository;
     }
 
-    @Transactional(readOnly = true)
-    public Warehouse getWarehouse(Long id) {
-        return warehouseRepository.findById(id).orElseThrow(ObjectNotFoundException::new);
+    @Transactional
+    public Warehouse createWarehouse(String name) {
+        if (warehouseRepository.existsByName(name)) {
+            throw new WarehouseAlreadyExists();
+        }
+
+        Warehouse warehouse = new Warehouse(name);
+        return warehouseRepository.save(warehouse);
     }
 }

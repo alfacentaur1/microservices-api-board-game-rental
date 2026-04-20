@@ -27,14 +27,14 @@ public class WarehouseController {
         this.warehouseService = warehouseService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getWarehouse(Long id) {
+    @PostMapping("/{name}")
+    public ResponseEntity<Map<String, Object>> createWarehouse(String name) {
         ResponseWrapper wrapper = new ResponseWrapper();
         try {
-            wrapper.setData(new WarehouseResponseDTO(warehouseService.getWarehouse(id)));
-            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
-        } catch (ObjectNotFoundException exception) {
-            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
+            wrapper.setData(new WarehouseResponseDTO(warehouseService.createWarehouse(name)));
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
+        } catch (WarehouseAlreadyExists exception) {
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
         }
     }
 }
