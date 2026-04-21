@@ -18,7 +18,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex){
         ResponseWrapper wrapper = new ResponseWrapper();
-        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INVALID_REQUEST_FORMAT);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_USER_NOT_FOUND);
         wrapper.getResponse().put("message", ex.getMessage());
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserKarmaTooLowException.class)
     public ResponseEntity<Map<String, Object>> handleUserKarmaTooLowException(UserKarmaTooLowException ex) {
         ResponseWrapper wrapper = new ResponseWrapper();
-        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INVALID_REQUEST_FORMAT);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INSUFFICENT_KARMA);
         wrapper.getResponse().put("message", ex.getMessage());
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.BAD_REQUEST);
@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BoardGameNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleBoardGameNotFoundException(BoardGameNotFoundException ex){
         ResponseWrapper wrapper = new ResponseWrapper();
-        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INVALID_REQUEST_FORMAT);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_BOARDGAME_NOT_FOUND);
         wrapper.getResponse().put("message", ex.getMessage());
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BoardGameUnavailableException.class)
     public ResponseEntity<Map<String, Object>> handleBoardGameUnavailableException(BoardGameUnavailableException ex) {
         ResponseWrapper wrapper = new ResponseWrapper();
-        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INVALID_REQUEST_FORMAT);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_BOARDGAME_NOT_AVAILABLE);
         wrapper.getResponse().put("message", ex.getMessage());
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CONFLICT);

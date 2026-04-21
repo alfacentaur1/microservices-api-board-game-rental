@@ -1,4 +1,4 @@
-POST http://localhost:8080/api/loans/active
+POST http://localhost:8080/api/loans
 Authorization: Basic dXNlcjp1c2Vy
 Content-Type: application/json
 
