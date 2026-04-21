@@ -4,11 +4,8 @@ import fel.cvut.nss.catalog_service.Model.BoardGame;
 import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.Model.Review;
 import fel.cvut.nss.catalog_service.client.UserServiceClient;
-import fel.cvut.nss.catalog_service.dto.BoardGameDetailDTO;
-import fel.cvut.nss.catalog_service.dto.BoardGameRequestDTO;
-import fel.cvut.nss.catalog_service.dto.ReviewRequestDTO;
+import fel.cvut.nss.catalog_service.dto.*;
 import fel.cvut.nss.catalog_service.client.WarehouseServiceClient;
-import fel.cvut.nss.catalog_service.dto.BoardGameItemDTO;
 import fel.cvut.nss.catalog_service.exception.BoardGameNotFoundException;
 import fel.cvut.nss.catalog_service.exception.CategoryAlreadyExistsException;
 import fel.cvut.nss.catalog_service.exception.CategoryNotFoundException;
@@ -18,6 +15,8 @@ import fel.cvut.nss.catalog_service.repository.CategoryRepository;
 import fel.cvut.nss.catalog_service.repository.ReviewRepository;
 import jakarta.transaction.Transactional;
 import lombok.extern.java.Log;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -44,7 +43,7 @@ public class CatalogService {
 
     @Transactional
     public Category addCategory(String name) {
-        if (categoryRepository.existsByName(name)) {
+        if (Boolean.TRUE.equals(categoryRepository.existsByName(name))) {
             throw new CategoryAlreadyExistsException(name);
         }
 
@@ -52,7 +51,10 @@ public class CatalogService {
         category.setName(name);
         return categoryRepository.save(category);
     }
-
+    //all entries - when we add new game or change categories of existing game
+    // we need to evict all cached board games, because they can be affected by this change
+    // (new game in list, or game moved to another category)
+    @CacheEvict(value = "boardGames", allEntries = true)
     @Transactional
     public BoardGame addBoardGame(BoardGameRequestDTO dto) {
         BoardGame game = new BoardGame();
@@ -72,6 +74,7 @@ public class CatalogService {
         return boardGameRepository.save(game);
     }
 
+    @CacheEvict(value = "reviews",allEntries = true)
     @Transactional
     public void removeReview(Long reviewId) {
         Review review = reviewRepository.findById(reviewId)
@@ -86,9 +89,13 @@ public class CatalogService {
     public BoardGameDetailDTO getBoardGameDetail(Long gameId) {
         BoardGame game = boardGameRepository.findById(gameId)
                 .orElseThrow(() -> new BoardGameNotFoundException(gameId));
-        return BoardGameDetailDTO.fromEntity(game);
+
+        List<BoardGameItemDTO> warehouseItems = warehouseServiceClient.getItemsForGame(gameId);
+
+        return BoardGameDetailDTO.fromEntity(game, warehouseItems);
     }
 
+    @CacheEvict(value = "reviews", allEntries = true)
     @Transactional
     public Review addReview(ReviewRequestDTO dto) {
         BoardGame game = boardGameRepository.findById(dto.boardGameId())
@@ -104,7 +111,7 @@ public class CatalogService {
 
         return reviewRepository.save(review);
     }
-
+    @CacheEvict(value = "boardGames", allEntries = true)
     @Transactional
     public BoardGame addBoardGameToCategory(Long boardGameId, Long categoryId) {
         BoardGame game = boardGameRepository.findById(boardGameId)
@@ -117,4 +124,22 @@ public class CatalogService {
 
         return boardGameRepository.save(game);
     }
+
+    @Cacheable("boardGames")
+    public List<BoardGameSummaryDTO> getAllBoardGames() {
+        return boardGameRepository.findAll()
+                .stream()
+                .map(BoardGameSummaryDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Cacheable("reviews")
+    public List<ReviewDTO> getAllReviews() {
+        return reviewRepository.findAll()
+                .stream()
+                .map(ReviewDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+
 }
