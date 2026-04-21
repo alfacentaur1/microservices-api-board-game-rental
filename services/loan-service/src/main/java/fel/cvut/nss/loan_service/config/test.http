@@ -1,0 +1,7 @@
+POST http://localhost:8080/api/loans/active
+Authorization: Basic dXNlcjp1c2Vy
+Content-Type: application/json
+
+{
+  "dueDate": "2026-05-10"
+}

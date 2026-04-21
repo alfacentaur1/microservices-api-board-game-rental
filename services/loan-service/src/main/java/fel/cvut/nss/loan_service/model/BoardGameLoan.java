@@ -14,11 +14,16 @@ public class BoardGameLoan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long userId;
+    private Long boardGameId;
+
+    private LocalDate requestedAt;
     private LocalDate borrowedAt;
-
     private LocalDate dueDate;
-
     private LocalDate returnedAt;
+
+    @Column(length = 500)
+    private String note;
 
     @Enumerated(EnumType.STRING)
     private LOAN_STATUS status;
