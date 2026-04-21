@@ -63,10 +63,6 @@ public class BoardGameLoanService {
         return boardGameLoanRepository.save(loan);
     }
 
-    public List<BoardGameLoan> getActiveLoans() {
-        return boardGameLoanRepository.findByStatus(LOAN_STATUS.IN_BORROW);
-    }
-
     private UserDetailDTO getValidatedUser(Long userId) {
         try {
             UserDetailDTO user = userServiceClient.getUserDetail(userId);

@@ -11,7 +11,11 @@ public class ResponseWrapper {
         ERROR_INVALID_REQUEST_FORMAT,
         ERROR_ENDPOINT_NOT_FOUND,
         ERROR_INTERNAL_SERVER_ERROR,
-        SUCCESS
+        SUCCESS,
+        ERROR_USER_NOT_FOUND,
+        ERROR_INSUFFICENT_KARMA,
+        ERROR_BOARDGAME_NOT_FOUND,
+        ERROR_BOARDGAME_NOT_AVAILABLE
     }
 
     public void setResponseInfoMessage(ResponseInfoCode code) {
