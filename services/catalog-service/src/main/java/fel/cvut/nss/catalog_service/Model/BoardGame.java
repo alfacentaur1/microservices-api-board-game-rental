@@ -51,4 +51,5 @@ public class BoardGame {
         reviews.add(review);
         review.setBoardGame(this);
     }
+
 }

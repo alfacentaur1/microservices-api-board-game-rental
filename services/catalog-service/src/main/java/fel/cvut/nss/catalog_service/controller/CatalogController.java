@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -86,6 +87,16 @@ public class CatalogController {
         wrapper.setData(responseData);
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<BoardGameSummaryDTO>> getAllBoardGames() {
+        return ResponseEntity.ok(catalogService.getAllBoardGames());
+    }
+
+    @GetMapping("/reviews")
+    public ResponseEntity<List<ReviewDTO>> getAllReviews() {
+        return ResponseEntity.ok(catalogService.getAllReviews());
     }
 
 
