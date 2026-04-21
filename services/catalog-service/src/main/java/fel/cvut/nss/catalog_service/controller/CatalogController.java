@@ -5,6 +5,7 @@ import fel.cvut.nss.catalog_service.Model.Category;
 import fel.cvut.nss.catalog_service.Model.Review;
 import fel.cvut.nss.catalog_service.dto.*;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
+import fel.cvut.nss.catalog_service.search.BoardGameDocument;
 import fel.cvut.nss.catalog_service.service.CatalogService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,9 +19,9 @@ import java.util.Map;
 @RequestMapping("/api/catalog")
 public class CatalogController {
 
-    CatalogService catalogService;
+    private final CatalogService catalogService;
 
-     public CatalogController(CatalogService catalogService) {
+    public CatalogController(CatalogService catalogService) {
         this.catalogService = catalogService;
     }
 
@@ -89,6 +90,16 @@ public class CatalogController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
     }
 
+    @GetMapping("/board-games/search")
+    public ResponseEntity<Map<String, Object>> searchByCategory(@RequestParam String category) {
+        List<BoardGameDocument> results = catalogService.searchByCategory(category);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(results);
+
+        return ResponseEntity.ok(wrapper.getResponse());
+    }
+
     @GetMapping
     public ResponseEntity<List<BoardGameSummaryDTO>> getAllBoardGames() {
         return ResponseEntity.ok(catalogService.getAllBoardGames());
@@ -98,7 +109,6 @@ public class CatalogController {
     public ResponseEntity<List<ReviewDTO>> getAllReviews() {
         return ResponseEntity.ok(catalogService.getAllReviews());
     }
-
 
 
 }

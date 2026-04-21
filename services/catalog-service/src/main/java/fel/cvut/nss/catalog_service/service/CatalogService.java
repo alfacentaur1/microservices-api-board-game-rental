@@ -13,13 +13,15 @@ import fel.cvut.nss.catalog_service.exception.ReviewNotFoundException;
 import fel.cvut.nss.catalog_service.repository.BoardGameRepository;
 import fel.cvut.nss.catalog_service.repository.CategoryRepository;
 import fel.cvut.nss.catalog_service.repository.ReviewRepository;
+import fel.cvut.nss.catalog_service.search.BoardGameDocument;
+import fel.cvut.nss.catalog_service.search.BoardGameSearchRepository;
 import jakarta.transaction.Transactional;
 import lombok.extern.java.Log;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -32,13 +34,20 @@ public class CatalogService {
     private final ReviewRepository reviewRepository;
     private final UserServiceClient userServiceClient;
     private final WarehouseServiceClient warehouseServiceClient;
+    private final BoardGameSearchRepository boardGameSearchRepository;
 
-    public CatalogService(CategoryRepository categoryRepository, BoardGameRepository boardGameRepository, ReviewRepository reviewRepository, UserServiceClient userServiceClient, WarehouseServiceClient warehouseServiceClient) {
+    public CatalogService(CategoryRepository categoryRepository,
+                          BoardGameRepository boardGameRepository,
+                          ReviewRepository reviewRepository,
+                          UserServiceClient userServiceClient,
+                          WarehouseServiceClient warehouseServiceClient,
+                          BoardGameSearchRepository boardGameSearchRepository) {
         this.categoryRepository = categoryRepository;
         this.boardGameRepository = boardGameRepository;
         this.reviewRepository = reviewRepository;
         this.userServiceClient = userServiceClient;
         this.warehouseServiceClient = warehouseServiceClient;
+        this.boardGameSearchRepository = boardGameSearchRepository;
     }
 
     @Transactional
@@ -46,7 +55,6 @@ public class CatalogService {
         if (Boolean.TRUE.equals(categoryRepository.existsByName(name))) {
             throw new CategoryAlreadyExistsException(name);
         }
-
         Category category = new Category();
         category.setName(name);
         return categoryRepository.save(category);
@@ -68,10 +76,22 @@ public class CatalogService {
                     .map(id -> categoryRepository.findById(id)
                             .orElseThrow(() -> new CategoryNotFoundException("Category with id " + id + " not found")))
                     .collect(Collectors.toSet());
-
             game.setCategories(categories);
         }
-        return boardGameRepository.save(game);
+
+        BoardGame savedGame = boardGameRepository.save(game);
+        try {
+            BoardGameDocument doc = new BoardGameDocument();
+            doc.setId(savedGame.getId());
+            doc.setName(savedGame.getName());
+            doc.setCategories(savedGame.getCategories().stream()
+                    .map(Category::getName).toList());
+            boardGameSearchRepository.save(doc);
+        } catch (Exception e) {
+            log.warning("Failed to sync board game to Elasticsearch, id=" + savedGame.getId() + ": " + e.getMessage());
+        }
+
+        return savedGame;
     }
 
     @CacheEvict(value = "reviews",allEntries = true)
@@ -82,10 +102,9 @@ public class CatalogService {
         Long authorId = review.getUserId();
 
         reviewRepository.delete(review);
-        //remote call to user service to decrease karma of the review author
         userServiceClient.decreaseKarma(authorId);
     }
-
+    @Transactional(Transactional.TxType.REQUIRED)
     public BoardGameDetailDTO getBoardGameDetail(Long gameId) {
         BoardGame game = boardGameRepository.findById(gameId)
                 .orElseThrow(() -> new BoardGameNotFoundException(gameId));
@@ -105,10 +124,9 @@ public class CatalogService {
         review.setComment(dto.comment());
         review.setValue(dto.value());
         review.setUserId(dto.userId());
-        review.setCreatedAt((int) (System.currentTimeMillis() / 1000));
+        review.setCreatedAt((int) Instant.now().getEpochSecond());
 
         game.addReview(review);
-
         return reviewRepository.save(review);
     }
     @CacheEvict(value = "boardGames", allEntries = true)
@@ -121,8 +139,28 @@ public class CatalogService {
                 .orElseThrow(() -> new CategoryNotFoundException("Category with id " + categoryId + " not found"));
 
         game.getCategories().add(category);
+        BoardGame savedGame = boardGameRepository.save(game);
+        try {
+            BoardGameDocument doc = boardGameSearchRepository.findById(boardGameId)
+                    .orElse(new BoardGameDocument());
+            doc.setId(savedGame.getId());
+            doc.setName(savedGame.getName());
+            doc.setCategories(savedGame.getCategories().stream()
+                    .map(Category::getName).toList());
+            boardGameSearchRepository.save(doc);
+        } catch (Exception e) {
+            log.warning("Failed to sync board game to Elasticsearch, id=" + boardGameId + ": " + e.getMessage());
+        }
 
-        return boardGameRepository.save(game);
+        return savedGame;
+    }
+
+    public List<BoardGameDocument> searchByCategory(String category) {
+        List<BoardGameDocument> results = boardGameSearchRepository.findByCategories(category);
+        if (results.isEmpty()) {
+            throw new CategoryNotFoundException("Category with name " + category + " not found");
+        }
+        return results;
     }
 
     @Cacheable("boardGames")
@@ -140,6 +178,5 @@ public class CatalogService {
                 .map(ReviewDTO::fromEntity)
                 .collect(Collectors.toList());
     }
-
 
 }
