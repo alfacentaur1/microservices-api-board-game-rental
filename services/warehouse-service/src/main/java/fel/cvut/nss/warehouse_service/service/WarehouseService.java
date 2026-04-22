@@ -25,6 +25,22 @@ public class WarehouseService {
         this.boardGameItemRepository = boardGameItemRepository;
     }
 
+    @Transactional(readOnly = true)
+    public Warehouse getWarehouse(Long id) {
+        return warehouseRepository.findById(id).orElseThrow(ObjectNotFoundException::new);
+    }
+
+    @Transactional
+    public Warehouse createWarehouse(String name) {
+        if (warehouseRepository.existsByName(name)) {
+            throw new WarehouseAlreadyExists();
+        }
+
+        Warehouse warehouse = new Warehouse(name);
+        return warehouseRepository.save(warehouse);
+    }
+
+
     @Transactional
     public boolean updateWarehouse(Warehouse warehouse) {
         try {
@@ -41,5 +57,28 @@ public class WarehouseService {
         return boardGameItemRepository.findAll().stream()
                 .filter(bgi -> bgi.getWarehouse().getId().equals(warehouseId))
                 .toList();
+    }
+
+    @Transactional
+    public BoardGameItem addItem(BoardGameItem boardGameItem) {
+        if (boardGameItemRepository.existsById(boardGameItem.getId()) ||
+                boardGameItemRepository.findAll().stream().anyMatch(it -> it.getSerialNumber() == boardGameItem.getSerialNumber())) {
+            throw new ItemAlreadyExists();
+        }
+
+        return boardGameItemRepository.save(boardGameItem);
+    }
+
+
+    @Transactional(readOnly = true)
+    public BoardGameItem getItem(Long id) {
+        return boardGameItemRepository.findById(id).orElseThrow(ObjectNotFoundException::new);
+    }
+
+
+    @Transactional
+    public void deleteItem(Long id) {
+        if (!boardGameItemRepository.existsById(id)) throw new ObjectNotFoundException();
+        boardGameItemRepository.deleteById(id);
     }
 }

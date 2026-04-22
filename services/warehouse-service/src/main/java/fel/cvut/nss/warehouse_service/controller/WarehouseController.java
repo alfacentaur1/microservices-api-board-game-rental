@@ -27,6 +27,28 @@ public class WarehouseController {
         this.warehouseService = warehouseService;
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> getWarehouse(Long id) {
+        ResponseWrapper wrapper = new ResponseWrapper();
+        try {
+            wrapper.setData(new WarehouseResponseDTO(warehouseService.getWarehouse(id)));
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
+        } catch (ObjectNotFoundException exception) {
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping("/{name}")
+    public ResponseEntity<Map<String, Object>> createWarehouse(String name) {
+        ResponseWrapper wrapper = new ResponseWrapper();
+        try {
+            wrapper.setData(new WarehouseResponseDTO(warehouseService.createWarehouse(name)));
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
+        } catch (WarehouseAlreadyExists exception) {
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        }
+    }
+
     @PutMapping("/")
     public ResponseEntity<Map<String, Object>> editWarehouse (@RequestBody WarehouseRequestDTO warehouseRequestDTO) {
         try {
@@ -39,6 +61,46 @@ public class WarehouseController {
         }
         catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping("/items/")
+    public ResponseEntity<Map<String, Object>> addItem(@RequestBody BoardGameItemRequestDTO boardGameItemRequestDTO) {
+        ResponseWrapper wrapper = new ResponseWrapper();
+        try {
+            wrapper.setData(new BoardGameItemResponseDTO(warehouseService.addItem(
+                    boardGameItemRequestDTO.toEntity(warehouseService.getWarehouse(boardGameItemRequestDTO.id()))
+            )));
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
+        }
+        catch (ItemAlreadyExists exception) {
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        }
+        catch (ObjectNotFoundException exception) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping("/items/{id}")
+    public ResponseEntity<Map<String, Object>> getItem(@PathVariable Long id) {
+        ResponseWrapper wrapper = new ResponseWrapper();
+        try {
+            wrapper.setData(warehouseService.getItem(id));
+            return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
+        }
+        catch (ObjectNotFoundException exception) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @DeleteMapping("/items/{id}")
+    public ResponseEntity<Map<String, Object>> deleteItem(@PathVariable Long id) {
+        try {
+            warehouseService.deleteItem(id);
+            return new ResponseEntity<>(HttpStatus.ACCEPTED);
+        }
+        catch (ObjectNotFoundException exception) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 }
