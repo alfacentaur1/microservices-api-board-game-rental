@@ -1,6 +1,7 @@
 package cz.cvut.fel.nss.api_gateway.config;
 
 import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.GatewayFilterSpec;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,30 +12,25 @@ public class RouteConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-
-                // ── User Service (mapped to /api/users and /api/auth) ──
+                .route("userservice-public", r -> r
+                        .path("/api/auth/**", "/api/users/register")
+                        .uri("lb://user-service"))
                 .route("userservice", r -> r
                         .path("/api/users/**", "/api/auth/**")
-                        //lb - load balancer, without port
-                        //eureka lb
+                        .filters(GatewayFilterSpec::tokenRelay)
                         .uri("lb://user-service"))
-
-                // ── Catalog Service (mapped to /api/catalog) ───────────
-                // This covers /api/catalog/categories, /api/catalog/board-games, etc.
                 .route("catalogservice", r -> r
                         .path("/api/catalog/**")
+                        .filters(GatewayFilterSpec::tokenRelay)
                         .uri("lb://catalog-service"))
-
-                // ── Loan Service ───────────────────────────────────────
                 .route("loanservice", r -> r
                         .path("/api/loans/**")
+                        .filters(GatewayFilterSpec::tokenRelay)
                         .uri("lb://loan-service"))
-
-                // ── Warehouse Service ──────────────────────────────────
                 .route("warehouseservice", r -> r
                         .path("/api/warehouse/**")
+                        .filters(GatewayFilterSpec::tokenRelay)
                         .uri("lb://warehouse-service"))
-
                 .build();
     }
 }

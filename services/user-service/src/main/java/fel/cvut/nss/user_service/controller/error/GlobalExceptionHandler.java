@@ -27,5 +27,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.ERROR_INVALID_REQUEST_FORMAT);
+        return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.BAD_REQUEST);
+    }
+
 
 }
