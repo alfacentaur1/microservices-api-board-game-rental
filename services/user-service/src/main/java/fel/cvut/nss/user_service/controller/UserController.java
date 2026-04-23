@@ -4,6 +4,7 @@ import fel.cvut.nss.user_service.dto.UserDetailDTO;
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.dto.UserUpdateDTO;
 import fel.cvut.nss.user_service.model.User;
+import fel.cvut.nss.user_service.service.KeycloakUserService;
 import fel.cvut.nss.user_service.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,17 +15,22 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/users")
 public class UserController {
 
+    private final KeycloakUserService keycloakUserService;
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    public UserController(KeycloakUserService keycloakUserService, UserService userService) {
+        this.keycloakUserService = keycloakUserService;
         this.userService = userService;
     }
 
     @PostMapping("/register")
     public ResponseEntity<User> registerUser(@Valid @RequestBody UserRequestDTO dto) {
-        User user = userService.registerUser(dto);
+        User user = keycloakUserService.registerUser(dto);
         return new ResponseEntity<>(user, HttpStatus.CREATED);
     }
+
+    @PostMapping("/login")
+
 
     @PutMapping("/{userId}/karma/decrease")
     public ResponseEntity<Void> decreaseKarma(@PathVariable Long userId) {

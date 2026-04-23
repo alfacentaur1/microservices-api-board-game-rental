@@ -27,36 +27,6 @@ public class UserService {
     }
 
     @Transactional
-    public User registerUser(UserRequestDTO dto) {
-        if(userRepository.existsByEmail(dto.email())) {
-            throw new UserAlreadyExistsException("Email already in use");
-        }
-        if(userRepository.existsByUsername(dto.username())) {
-            throw new UserAlreadyExistsException("Username already in use");
-        }
-
-        User user = new User();
-        user.setEmail(dto.email());
-        user.setUsername(dto.username());
-        user.setPhoneNumber(dto.phoneNumber());
-        user.setKarma(0);
-        user.setUserRole(USER_ROLE.ROLE_REGISTERED);
-
-        Address address = new Address();
-        address.setCity(dto.city());
-        address.setCountry(dto.country());
-        address.setPostalCode(dto.postalCode());
-        address.setStreet(dto.street());
-        address.setStreetNumber(dto.streetNumber());
-
-        user.setAddress(address);
-
-        return userRepository.save(user);
-    }
-
-    //decrease for deleted review
-    //in future for late return of board game or late payment
-    @Transactional
     public void decreaseKarma(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -68,9 +38,7 @@ public class UserService {
     public UserDetailDTO getUserDetail(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
-
         List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
-
         return UserDetailDTO.fromEntity(user, loans);
     }
 
@@ -97,6 +65,4 @@ public class UserService {
         List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
         return UserDetailDTO.fromEntity(user, loans);
     }
-
-    //TODO - register user
 }
