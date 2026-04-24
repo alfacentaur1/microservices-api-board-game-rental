@@ -4,7 +4,7 @@ import fel.cvut.nss.loan_service.client.CatalogServiceClient;
 import fel.cvut.nss.loan_service.client.UserServiceClient;
 import fel.cvut.nss.loan_service.dto.BoardGameLoanResponseDTO;
 import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
-import fel.cvut.nss.loan_service.dto.UserDetailDTO;
+import fel.cvut.nss.loan_service.dto.UserInternalDTO;
 import fel.cvut.nss.loan_service.exception.BoardGameNotFoundException;
 import fel.cvut.nss.loan_service.exception.BoardGameUnavailableException;
 import fel.cvut.nss.loan_service.exception.UserKarmaTooLowException;
@@ -35,10 +35,13 @@ public class BoardGameLoanService {
         this.catalogServiceClient = catalogServiceClient;
     }
 
-    // TODO later: for now, userId is provided in the request body; later it should be derived from the authenticated user :)
     @Transactional
-    public BoardGameLoan createLoanRequest(CreateLoanRequestDTO dto) {
-        UserDetailDTO user = getValidatedUser(dto.userId());
+    public BoardGameLoan createLoanRequest(String username, CreateLoanRequestDTO dto) {
+        UserInternalDTO user = userServiceClient.getInternalUserByUsername(username);
+
+        if (user == null) {
+            throw new UserNotFoundException(username);
+        }
 
         if (user.karma() == null || user.karma() < MIN_KARMA_TO_BORROW) {
             throw new UserKarmaTooLowException(user.karma());
@@ -54,7 +57,7 @@ public class BoardGameLoanService {
 
         // TODO later: on loan approval -> assign a specific BoardGameItem copy from warehouse
         BoardGameLoan loan = new BoardGameLoan();
-        loan.setUserId(dto.userId());
+        loan.setUserId(user.id());
         loan.setBoardGameId(dto.boardGameId());
         loan.setRequestedAt(LocalDate.now());
         loan.setDueDate(dto.dueDate());
@@ -62,19 +65,6 @@ public class BoardGameLoanService {
         loan.setStatus(LOAN_STATUS.PENDING);
 
         return boardGameLoanRepository.save(loan);
-    }
-
-    private UserDetailDTO getValidatedUser(Long userId) {
-        try {
-            UserDetailDTO user = userServiceClient.getUserDetail(userId);
-            if (user == null) {
-                throw new UserNotFoundException(userId);
-            }
-            return user;
-
-        } catch (HttpClientErrorException.NotFound ex) {
-            throw new UserNotFoundException(userId);
-        }
     }
 
     private void validateBoardGameExists(Long boardGameId) {
