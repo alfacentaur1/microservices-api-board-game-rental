@@ -2,6 +2,7 @@ package fel.cvut.nss.loan_service.service;
 
 import fel.cvut.nss.loan_service.client.CatalogServiceClient;
 import fel.cvut.nss.loan_service.client.UserServiceClient;
+import fel.cvut.nss.loan_service.dto.BoardGameLoanResponseDTO;
 import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
 import fel.cvut.nss.loan_service.dto.UserDetailDTO;
 import fel.cvut.nss.loan_service.exception.BoardGameNotFoundException;
@@ -89,5 +90,12 @@ public class BoardGameLoanService {
                 boardGameId,
                 List.of(LOAN_STATUS.PENDING, LOAN_STATUS.IN_BORROW)
         );
+    }
+
+    public List<BoardGameLoanResponseDTO> getAllLoanRequests() {
+        return boardGameLoanRepository.findByStatus(LOAN_STATUS.PENDING)
+                .stream()
+                .map(BoardGameLoanResponseDTO::fromEntity)
+                .toList();
     }
 }
