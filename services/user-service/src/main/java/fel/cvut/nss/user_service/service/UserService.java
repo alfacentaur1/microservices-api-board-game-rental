@@ -1,10 +1,7 @@
 package fel.cvut.nss.user_service.service;
 
 import fel.cvut.nss.user_service.client.LoanServiceClient;
-import fel.cvut.nss.user_service.dto.LoanDTO;
-import fel.cvut.nss.user_service.dto.UserDetailDTO;
-import fel.cvut.nss.user_service.dto.UserRequestDTO;
-import fel.cvut.nss.user_service.dto.UserUpdateDTO;
+import fel.cvut.nss.user_service.dto.*;
 import fel.cvut.nss.user_service.exception.UserAlreadyExistsException;
 import fel.cvut.nss.user_service.exception.UserNotFoundException;
 import fel.cvut.nss.user_service.model.Address;
@@ -64,5 +61,16 @@ public class UserService {
 
         List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
         return UserDetailDTO.fromEntity(user, loans);
+    }
+
+    public UserInternalDTO getInternalUserByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(username));
+
+        return new UserInternalDTO(
+                user.getId(),
+                user.getUsername(),
+                user.getKarma()
+        );
     }
 }

@@ -2,12 +2,15 @@ package fel.cvut.nss.loan_service.controller;
 
 import fel.cvut.nss.loan_service.dto.BoardGameLoanResponseDTO;
 import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
+import fel.cvut.nss.loan_service.dto.UserInternalDTO;
 import fel.cvut.nss.loan_service.model.BoardGameLoan;
 import fel.cvut.nss.loan_service.response.ResponseWrapper;
 import fel.cvut.nss.loan_service.service.BoardGameLoanService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,9 +25,10 @@ public class BoardGameLoanController {
         this.loanService = loanService;
     }
 
-    @GetMapping("/request")
-    public ResponseEntity<Map<String, Object>> createLoanRequest(@RequestBody @Valid CreateLoanRequestDTO dto) {
-        BoardGameLoan savedLoan = loanService.createLoanRequest(dto);
+    @PostMapping("/request")
+    public ResponseEntity<Map<String, Object>> createLoanRequest(@RequestBody @Valid CreateLoanRequestDTO dto, @AuthenticationPrincipal Jwt jwt) {
+        String username = jwt.getClaimAsString("preferred_username");
+        BoardGameLoan savedLoan = loanService.createLoanRequest(username, dto);
         BoardGameLoanResponseDTO responseData = BoardGameLoanResponseDTO.fromEntity(savedLoan);
 
         ResponseWrapper wrapper = new ResponseWrapper();

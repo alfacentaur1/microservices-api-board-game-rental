@@ -1,6 +1,7 @@
 package fel.cvut.nss.user_service.controller;
 
 import fel.cvut.nss.user_service.dto.UserDetailDTO;
+import fel.cvut.nss.user_service.dto.UserInternalDTO;
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.dto.UserUpdateDTO;
 import fel.cvut.nss.user_service.model.User;
@@ -39,5 +40,10 @@ public class UserController {
             @Valid @RequestBody UserUpdateDTO dto) {
         UserDetailDTO detail = userService.updateUserDetail(userId, dto);
         return ResponseEntity.ok(detail);
+    }
+
+    @GetMapping("/internal/{username}")
+    public ResponseEntity<UserInternalDTO> getInternalUserByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(userService.getInternalUserByUsername(username));
     }
 }
