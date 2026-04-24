@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -31,5 +32,16 @@ public class BoardGameLoanController {
         wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.SUCCESS);
 
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/requests")
+    public ResponseEntity<Map<String, Object>> getAllLoanRequests() {
+        List<BoardGameLoanResponseDTO> responseData = loanService.getAllLoanRequests();
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(responseData);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.SUCCESS);
+
+        return ResponseEntity.ok(wrapper.getResponse());
     }
 }
