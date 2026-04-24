@@ -12,13 +12,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Address {
-    //@Id
-    //@GeneratedValue
-    //private Long id;
-
     private String city;
     private String country;
-    private int postalCode;
+    private Integer postalCode;
     private String street;
     private String streetNumber;
 }
