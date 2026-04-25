@@ -45,8 +45,8 @@ test:
 docker-api-gateway:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/api-gateway:$CI_COMMIT_SHORT_SHA services/api-gateway
-    - docker build -t $CI_REGISTRY_IMAGE/api-gateway:latest services/api-gateway
+    - docker build -f services/api-gateway/Dockerfile -t $CI_REGISTRY_IMAGE/api-gateway:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/api-gateway/Dockerfile -t $CI_REGISTRY_IMAGE/api-gateway:latest .
     - docker push $CI_REGISTRY_IMAGE/api-gateway:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/api-gateway:latest
   rules:
@@ -57,8 +57,8 @@ docker-api-gateway:
 docker-catalog-service:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/catalog-service:$CI_COMMIT_SHORT_SHA services/catalog-service
-    - docker build -t $CI_REGISTRY_IMAGE/catalog-service:latest services/catalog-service
+    - docker build -f services/catalog-service/Dockerfile -t $CI_REGISTRY_IMAGE/catalog-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/catalog-service/Dockerfile -t $CI_REGISTRY_IMAGE/catalog-service:latest .
     - docker push $CI_REGISTRY_IMAGE/catalog-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/catalog-service:latest
   rules:
@@ -69,8 +69,8 @@ docker-catalog-service:
 docker-discovery-server:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/discovery-server:$CI_COMMIT_SHORT_SHA services/discovery-server
-    - docker build -t $CI_REGISTRY_IMAGE/discovery-server:latest services/discovery-server
+    - docker build -f services/discovery-server/Dockerfile -t $CI_REGISTRY_IMAGE/discovery-server:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/discovery-server/Dockerfile -t $CI_REGISTRY_IMAGE/discovery-server:latest .
     - docker push $CI_REGISTRY_IMAGE/discovery-server:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/discovery-server:latest
   rules:
@@ -81,8 +81,8 @@ docker-discovery-server:
 docker-loan-service:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/loan-service:$CI_COMMIT_SHORT_SHA services/loan-service
-    - docker build -t $CI_REGISTRY_IMAGE/loan-service:latest services/loan-service
+    - docker build -f services/loan-service/Dockerfile -t $CI_REGISTRY_IMAGE/loan-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/loan-service/Dockerfile -t $CI_REGISTRY_IMAGE/loan-service:latest .
     - docker push $CI_REGISTRY_IMAGE/loan-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/loan-service:latest
   rules:
@@ -93,8 +93,8 @@ docker-loan-service:
 docker-user-service:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA services/user-service
-    - docker build -t $CI_REGISTRY_IMAGE/user-service:latest services/user-service
+    - docker build -f services/user-service/Dockerfile -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/user-service/Dockerfile -t $CI_REGISTRY_IMAGE/user-service:latest .
     - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/user-service:latest
   rules:
@@ -105,8 +105,8 @@ docker-user-service:
 docker-warehouse-service:
   <<: *docker-build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/warehouse-service:$CI_COMMIT_SHORT_SHA services/warehouse-service
-    - docker build -t $CI_REGISTRY_IMAGE/warehouse-service:latest services/warehouse-service
+    - docker build -f services/warehouse-service/Dockerfile -t $CI_REGISTRY_IMAGE/warehouse-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/warehouse-service/Dockerfile -t $CI_REGISTRY_IMAGE/warehouse-service:latest .
     - docker push $CI_REGISTRY_IMAGE/warehouse-service:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/warehouse-service:latest
   rules:
