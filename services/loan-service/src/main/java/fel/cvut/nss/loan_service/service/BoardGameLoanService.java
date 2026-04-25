@@ -5,10 +5,7 @@ import fel.cvut.nss.loan_service.client.UserServiceClient;
 import fel.cvut.nss.loan_service.dto.BoardGameLoanResponseDTO;
 import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
 import fel.cvut.nss.loan_service.dto.UserInternalDTO;
-import fel.cvut.nss.loan_service.exception.BoardGameNotFoundException;
-import fel.cvut.nss.loan_service.exception.BoardGameUnavailableException;
-import fel.cvut.nss.loan_service.exception.UserKarmaTooLowException;
-import fel.cvut.nss.loan_service.exception.UserNotFoundException;
+import fel.cvut.nss.loan_service.exception.*;
 import fel.cvut.nss.loan_service.model.BoardGameLoan;
 import fel.cvut.nss.loan_service.model.LOAN_STATUS;
 import fel.cvut.nss.loan_service.repository.BoardGameLoanRepository;
@@ -87,5 +84,19 @@ public class BoardGameLoanService {
                 .stream()
                 .map(BoardGameLoanResponseDTO::fromEntity)
                 .toList();
+    }
+
+    @Transactional
+    public BoardGameLoanResponseDTO rejectLoanRequest(Long loanId) {
+        BoardGameLoan loan = boardGameLoanRepository.findById(loanId)
+                .orElseThrow(() -> new LoanNotFoundException(loanId));
+
+        if (loan.getStatus() != LOAN_STATUS.PENDING) {
+            throw new LoanNotPendingException(loanId);
+        }
+
+        loan.setStatus(LOAN_STATUS.REJECTED);
+
+        return BoardGameLoanResponseDTO.fromEntity(boardGameLoanRepository.save(loan));
     }
 }
