@@ -59,14 +59,11 @@ class AuthControllerTest {
     }
 
     @Test
-    void register_nominalPayload_returnsBadRequestWrapper() throws Exception {
+    void register_nominalPayload_returnsCreated() throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validRegisterPayload())))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("ERROR_INVALID_REQUEST_FORMAT"));
-
-        verifyNoInteractions(keycloakUserService);
+                .andExpect(status().isCreated());
     }
 
     private Map<String, Object> validRegisterPayload() {
