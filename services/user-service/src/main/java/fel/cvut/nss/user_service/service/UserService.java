@@ -1,10 +1,7 @@
 package fel.cvut.nss.user_service.service;
 
 import fel.cvut.nss.user_service.client.LoanServiceClient;
-import fel.cvut.nss.user_service.dto.LoanDTO;
-import fel.cvut.nss.user_service.dto.UserDetailDTO;
-import fel.cvut.nss.user_service.dto.UserRequestDTO;
-import fel.cvut.nss.user_service.dto.UserUpdateDTO;
+import fel.cvut.nss.user_service.dto.*;
 import fel.cvut.nss.user_service.exception.UserAlreadyExistsException;
 import fel.cvut.nss.user_service.exception.UserNotFoundException;
 import fel.cvut.nss.user_service.model.Address;
@@ -27,36 +24,6 @@ public class UserService {
     }
 
     @Transactional
-    public User registerUser(UserRequestDTO dto) {
-        if(userRepository.existsByEmail(dto.email())) {
-            throw new UserAlreadyExistsException("Email already in use");
-        }
-        if(userRepository.existsByUsername(dto.username())) {
-            throw new UserAlreadyExistsException("Username already in use");
-        }
-
-        User user = new User();
-        user.setEmail(dto.email());
-        user.setUsername(dto.username());
-        user.setPhoneNumber(dto.phoneNumber());
-        user.setKarma(0);
-        user.setUserRole(USER_ROLE.ROLE_REGISTERED);
-
-        Address address = new Address();
-        address.setCity(dto.city());
-        address.setCountry(dto.country());
-        address.setPostalCode(dto.postalCode());
-        address.setStreet(dto.street());
-        address.setStreetNumber(dto.streetNumber());
-
-        user.setAddress(address);
-
-        return userRepository.save(user);
-    }
-
-    //decrease for deleted review
-    //in future for late return of board game or late payment
-    @Transactional
     public void decreaseKarma(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -68,9 +35,7 @@ public class UserService {
     public UserDetailDTO getUserDetail(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
-
         List<LoanDTO> loans = loanServiceClient.getLoansForUser(userId);
-
         return UserDetailDTO.fromEntity(user, loans);
     }
 
@@ -98,5 +63,14 @@ public class UserService {
         return UserDetailDTO.fromEntity(user, loans);
     }
 
-    //TODO - register user
+    public UserInternalDTO getInternalUserByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(username));
+
+        return new UserInternalDTO(
+                user.getId(),
+                user.getUsername(),
+                user.getKarma()
+        );
+    }
 }

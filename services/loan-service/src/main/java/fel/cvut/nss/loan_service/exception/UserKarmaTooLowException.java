@@ -1,0 +1,7 @@
+package fel.cvut.nss.loan_service.exception;
+
+public class UserKarmaTooLowException extends RuntimeException{
+    public UserKarmaTooLowException(Integer karma) {
+        super("User has not enough karma (" + karma + ") to create a loan request");
+    }
+}

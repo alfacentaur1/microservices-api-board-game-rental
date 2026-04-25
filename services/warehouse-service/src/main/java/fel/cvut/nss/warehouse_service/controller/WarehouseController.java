@@ -7,8 +7,10 @@ import fel.cvut.nss.warehouse_service.dto.WarehouseResponseDTO;
 import fel.cvut.nss.warehouse_service.exception.ItemAlreadyExists;
 import fel.cvut.nss.warehouse_service.exception.ObjectNotFoundException;
 import fel.cvut.nss.warehouse_service.exception.WarehouseAlreadyExists;
+import fel.cvut.nss.warehouse_service.model.BoardGameItem;
 import fel.cvut.nss.warehouse_service.response.ResponseWrapper;
 import fel.cvut.nss.warehouse_service.service.WarehouseService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,8 +40,8 @@ public class WarehouseController {
         }
     }
 
-    @PostMapping("/{name}")
-    public ResponseEntity<Map<String, Object>> createWarehouse(String name) {
+    @PostMapping("/")
+    public ResponseEntity<Map<String, Object>> createWarehouse(@RequestBody String name) {
         ResponseWrapper wrapper = new ResponseWrapper();
         try {
             wrapper.setData(new WarehouseResponseDTO(warehouseService.createWarehouse(name)));
@@ -50,7 +52,7 @@ public class WarehouseController {
     }
 
     @PutMapping("/")
-    public ResponseEntity<Map<String, Object>> editWarehouse (@RequestBody WarehouseRequestDTO warehouseRequestDTO) {
+    public ResponseEntity<Map<String, Object>> editWarehouse (@Valid @RequestBody WarehouseRequestDTO warehouseRequestDTO) {
         try {
             boolean result = warehouseService.updateWarehouse(
                     warehouseRequestDTO.toEntity(
@@ -65,11 +67,12 @@ public class WarehouseController {
     }
 
     @PostMapping("/items/")
-    public ResponseEntity<Map<String, Object>> addItem(@RequestBody BoardGameItemRequestDTO boardGameItemRequestDTO) {
+    public ResponseEntity<Map<String, Object>> addItem(@Valid @RequestBody BoardGameItemRequestDTO boardGameItemRequestDTO) {
         ResponseWrapper wrapper = new ResponseWrapper();
+        BoardGameItem bgi = boardGameItemRequestDTO.toEntity(warehouseService.getWarehouse(boardGameItemRequestDTO.id()));
         try {
             wrapper.setData(new BoardGameItemResponseDTO(warehouseService.addItem(
-                    boardGameItemRequestDTO.toEntity(warehouseService.getWarehouse(boardGameItemRequestDTO.id()))
+                    bgi
             )));
             return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
         }

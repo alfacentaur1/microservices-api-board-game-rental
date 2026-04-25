@@ -1,9 +1,11 @@
 package fel.cvut.nss.user_service.controller;
 
 import fel.cvut.nss.user_service.dto.UserDetailDTO;
+import fel.cvut.nss.user_service.dto.UserInternalDTO;
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.dto.UserUpdateDTO;
 import fel.cvut.nss.user_service.model.User;
+import fel.cvut.nss.user_service.service.KeycloakUserService;
 import fel.cvut.nss.user_service.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -16,14 +18,8 @@ public class UserController {
 
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    public UserController( UserService userService) {
         this.userService = userService;
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<User> registerUser(@Valid @RequestBody UserRequestDTO dto) {
-        User user = userService.registerUser(dto);
-        return new ResponseEntity<>(user, HttpStatus.CREATED);
     }
 
     @PutMapping("/{userId}/karma/decrease")
@@ -44,5 +40,10 @@ public class UserController {
             @Valid @RequestBody UserUpdateDTO dto) {
         UserDetailDTO detail = userService.updateUserDetail(userId, dto);
         return ResponseEntity.ok(detail);
+    }
+
+    @GetMapping("/internal/{username}")
+    public ResponseEntity<UserInternalDTO> getInternalUserByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(userService.getInternalUserByUsername(username));
     }
 }

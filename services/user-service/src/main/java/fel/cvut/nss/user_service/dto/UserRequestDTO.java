@@ -1,5 +1,6 @@
 package fel.cvut.nss.user_service.dto;
 
+import fel.cvut.nss.user_service.model.USER_ROLE;
 import jakarta.validation.constraints.*;
 
 public record UserRequestDTO(
@@ -25,9 +26,16 @@ public record UserRequestDTO(
         @Positive(message = "Postal code must be a positive number")
         Integer postalCode,
 
+        @NotBlank(message = "Password is required")
+        @Size(min = 8, message = "Password must be at least 8 characters")
+        String password,
+
         @NotBlank(message = "Street is required")
         String street,
 
         @NotBlank(message = "Street number is required")
-        String streetNumber
+        String streetNumber,
+
+        @NotNull(message = "User role is required")
+        USER_ROLE userRole
 ) {}
