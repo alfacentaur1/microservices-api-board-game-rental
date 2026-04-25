@@ -49,9 +49,9 @@ public class BoardGameLoanController {
         return ResponseEntity.ok(wrapper.getResponse());
     }
 
-    @PutMapping("/requests/{loanId}/approve")
-    public ResponseEntity<Map<String, Object>> approveLoanRequest(@PathVariable Long loanId) {
-        BoardGameLoanResponseDTO responseData = loanService.approveLoanRequest(loanId);
+    @PutMapping("/{loanId}/return")
+    public ResponseEntity<Map<String, Object>> returnLoan(@PathVariable Long loanId) {
+        BoardGameLoanResponseDTO responseData = loanService.returnLoan(loanId);
 
         ResponseWrapper wrapper = new ResponseWrapper();
         wrapper.setData(responseData);
