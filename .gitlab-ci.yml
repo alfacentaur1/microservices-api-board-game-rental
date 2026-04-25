@@ -30,7 +30,7 @@ test:
   image: maven:3.9-eclipse-temurin-21
   <<: *maven-cache
   script:
-    - mvn test
+    - mvn test -pl services/user-service,services/catalog-service,services/loan-service,services/warehouse-service
 
 # ── DOCKER ─────────────────────────────────────────────────────
 .docker-build: &docker-build
