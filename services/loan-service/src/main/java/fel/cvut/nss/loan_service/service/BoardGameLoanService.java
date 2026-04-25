@@ -87,17 +87,17 @@ public class BoardGameLoanService {
     }
 
     @Transactional
-    public BoardGameLoanResponseDTO approveLoanRequest(Long loanId) {
+    public BoardGameLoanResponseDTO returnLoan(Long loanId) {
         BoardGameLoan loan = boardGameLoanRepository.findById(loanId)
                 .orElseThrow(() -> new LoanNotFoundException(loanId));
 
-        if (loan.getStatus() != LOAN_STATUS.PENDING) {
-            throw new LoanNotPendingException(loanId);
+        if (loan.getStatus() != LOAN_STATUS.IN_BORROW) {
+            throw new LoanNotBorrowedException(loanId);
         }
 
-        loan.setStatus(LOAN_STATUS.IN_BORROW);
-        loan.setBorrowedAt(LocalDate.now());
+        loan.setStatus(LOAN_STATUS.RETURNED);
+        loan.setReturnedAt(LocalDate.now());
 
-        return BoardGameLoanResponseDTO.fromEntity(boardGameLoanRepository.save(loan));
+        return BoardGameLoanResponseDTO.fromEntity((boardGameLoanRepository.save(loan)));
     }
 }
