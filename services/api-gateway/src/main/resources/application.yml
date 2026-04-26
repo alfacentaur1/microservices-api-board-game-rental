@@ -25,32 +25,6 @@ spring:
     gateway:
       default-filters:
         - TokenRelay=
-      routes:
-        - id: catalog-service
-          uri: lb://catalog-service
-          predicates:
-            - Path=/api/catalog/**
-          filters:
-            - TokenRelay=
-        - id: loan-service
-          uri: lb://loan-service
-          predicates:
-            - Path=/api/loans/**
-          filters:
-            - TokenRelay=
-        - id: user-service
-          uri: lb://user-service
-          predicates:
-            - Path=/api/users/**
-          filters:
-            - TokenRelay=
-        - id: warehouse-service
-          uri: lb://warehouse-service
-          predicates:
-            - Path=/api/warehouse/**
-          filters:
-            - TokenRelay=
-
 eureka:
   instance:
     prefer-ip-address: true

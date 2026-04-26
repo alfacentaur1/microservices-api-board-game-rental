@@ -22,10 +22,10 @@ public class SecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(auth -> auth
-                        .pathMatchers("/actuator/**").permitAll()
-                        .anyExchange().authenticated())
-                .oauth2Login(Customizer.withDefaults())
-                .oauth2Client(Customizer.withDefaults());
+                        .anyExchange().permitAll())
+                .oauth2Client(Customizer.withDefaults())
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(Customizer.withDefaults()));
         return http.build();
     }
     @Bean
