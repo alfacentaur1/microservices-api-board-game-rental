@@ -40,15 +40,15 @@ test:
   services:
     - docker:24-dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker login -u $DOCKER_HUB_USER -p $DOCKER_HUB_TOKEN
 
 docker-api-gateway:
   <<: *docker-build
   script:
-    - docker build -f services/api-gateway/Dockerfile -t $CI_REGISTRY_IMAGE/api-gateway:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/api-gateway/Dockerfile -t $CI_REGISTRY_IMAGE/api-gateway:latest .
-    - docker push $CI_REGISTRY_IMAGE/api-gateway:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/api-gateway:latest
+    - docker build -f services/api-gateway/Dockerfile -t $DOCKER_HUB_USER/api-gateway:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/api-gateway/Dockerfile -t $DOCKER_HUB_USER/api-gateway:latest .
+    - docker push $DOCKER_HUB_USER/api-gateway:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/api-gateway:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
@@ -57,10 +57,10 @@ docker-api-gateway:
 docker-catalog-service:
   <<: *docker-build
   script:
-    - docker build -f services/catalog-service/Dockerfile -t $CI_REGISTRY_IMAGE/catalog-service:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/catalog-service/Dockerfile -t $CI_REGISTRY_IMAGE/catalog-service:latest .
-    - docker push $CI_REGISTRY_IMAGE/catalog-service:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/catalog-service:latest
+    - docker build -f services/catalog-service/Dockerfile -t $DOCKER_HUB_USER/catalog-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/catalog-service/Dockerfile -t $DOCKER_HUB_USER/catalog-service:latest .
+    - docker push $DOCKER_HUB_USER/catalog-service:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/catalog-service:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
@@ -69,10 +69,10 @@ docker-catalog-service:
 docker-discovery-server:
   <<: *docker-build
   script:
-    - docker build -f services/discovery-server/Dockerfile -t $CI_REGISTRY_IMAGE/discovery-server:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/discovery-server/Dockerfile -t $CI_REGISTRY_IMAGE/discovery-server:latest .
-    - docker push $CI_REGISTRY_IMAGE/discovery-server:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/discovery-server:latest
+    - docker build -f services/discovery-server/Dockerfile -t $DOCKER_HUB_USER/discovery-server:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/discovery-server/Dockerfile -t $DOCKER_HUB_USER/discovery-server:latest .
+    - docker push $DOCKER_HUB_USER/discovery-server:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/discovery-server:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
@@ -81,10 +81,10 @@ docker-discovery-server:
 docker-loan-service:
   <<: *docker-build
   script:
-    - docker build -f services/loan-service/Dockerfile -t $CI_REGISTRY_IMAGE/loan-service:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/loan-service/Dockerfile -t $CI_REGISTRY_IMAGE/loan-service:latest .
-    - docker push $CI_REGISTRY_IMAGE/loan-service:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/loan-service:latest
+    - docker build -f services/loan-service/Dockerfile -t $DOCKER_HUB_USER/loan-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/loan-service/Dockerfile -t $DOCKER_HUB_USER/loan-service:latest .
+    - docker push $DOCKER_HUB_USER/loan-service:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/loan-service:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
@@ -93,10 +93,10 @@ docker-loan-service:
 docker-user-service:
   <<: *docker-build
   script:
-    - docker build -f services/user-service/Dockerfile -t $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/user-service/Dockerfile -t $CI_REGISTRY_IMAGE/user-service:latest .
-    - docker push $CI_REGISTRY_IMAGE/user-service:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/user-service:latest
+    - docker build -f services/user-service/Dockerfile -t $DOCKER_HUB_USER/user-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/user-service/Dockerfile -t $DOCKER_HUB_USER/user-service:latest .
+    - docker push $DOCKER_HUB_USER/user-service:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/user-service:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
@@ -105,10 +105,10 @@ docker-user-service:
 docker-warehouse-service:
   <<: *docker-build
   script:
-    - docker build -f services/warehouse-service/Dockerfile -t $CI_REGISTRY_IMAGE/warehouse-service:$CI_COMMIT_SHORT_SHA .
-    - docker build -f services/warehouse-service/Dockerfile -t $CI_REGISTRY_IMAGE/warehouse-service:latest .
-    - docker push $CI_REGISTRY_IMAGE/warehouse-service:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/warehouse-service:latest
+    - docker build -f services/warehouse-service/Dockerfile -t $DOCKER_HUB_USER/warehouse-service:$CI_COMMIT_SHORT_SHA .
+    - docker build -f services/warehouse-service/Dockerfile -t $DOCKER_HUB_USER/warehouse-service:latest .
+    - docker push $DOCKER_HUB_USER/warehouse-service:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_HUB_USER/warehouse-service:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/pipeline"'
       changes:
