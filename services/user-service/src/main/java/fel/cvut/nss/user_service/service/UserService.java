@@ -32,6 +32,14 @@ public class UserService {
     }
 
     @Transactional
+    public void increaseKarma(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+        user.setKarma(user.getKarma() + 5);
+        userRepository.save(user);
+    }
+
+    @Transactional
     public UserDetailDTO getUserDetail(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
