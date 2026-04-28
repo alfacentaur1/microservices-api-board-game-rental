@@ -28,6 +28,12 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{userId}/karma/increase")
+    public ResponseEntity<Void> increaseKarma(@PathVariable Long userId) {
+        userService.increaseKarma(userId);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{userId}")
     public ResponseEntity<UserDetailDTO> getUserDetail(@PathVariable Long userId) {
         UserDetailDTO detail = userService.getUserDetail(userId);

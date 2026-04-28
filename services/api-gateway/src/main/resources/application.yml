@@ -10,7 +10,7 @@ spring:
         registration:
           keycloak:
             client-id: api-gateway
-            client-secret: vXe5VLFoLdlVIyOrXHMbeMWOaUjcgsVm
+            client-secret: mt2QC5E2zZfNonaLiRiByjzBV1R6HLan
             scope: openid, profile, email, offline_access
             authorization-grant-type: authorization_code
             redirect-uri: "http://localhost:9000/login/oauth2/code/keycloak"
@@ -25,6 +25,32 @@ spring:
     gateway:
       default-filters:
         - TokenRelay=
+      routes:
+        - id: catalog-service
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/catalog/**
+          filters:
+            - TokenRelay=
+        - id: loan-service
+          uri: lb://loan-service
+          predicates:
+            - Path=/api/loans/**
+          filters:
+            - TokenRelay=
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - TokenRelay=
+        - id: warehouse-service
+          uri: lb://warehouse-service
+          predicates:
+            - Path=/api/warehouse/**
+          filters:
+            - TokenRelay=
+
 eureka:
   instance:
     prefer-ip-address: true

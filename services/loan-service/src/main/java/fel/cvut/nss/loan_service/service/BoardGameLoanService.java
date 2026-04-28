@@ -6,11 +6,15 @@ import fel.cvut.nss.loan_service.dto.BoardGameLoanResponseDTO;
 import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
 import fel.cvut.nss.loan_service.dto.UserInternalDTO;
 import fel.cvut.nss.loan_service.exception.*;
+import fel.cvut.nss.loan_service.kafka.LoanEventProducer;
 import fel.cvut.nss.loan_service.model.BoardGameLoan;
+import fel.cvut.nss.loan_service.model.LOAN_EVENT_TYPE;
 import fel.cvut.nss.loan_service.model.LOAN_STATUS;
 import fel.cvut.nss.loan_service.repository.BoardGameLoanRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.LocalDate;
@@ -24,12 +28,16 @@ public class BoardGameLoanService {
     private final UserServiceClient userServiceClient;
     private final CatalogServiceClient catalogServiceClient;
 
+    private final LoanEventProducer loanEventProducer;
+
     public BoardGameLoanService(BoardGameLoanRepository boardGameLoanRepository,
                                 UserServiceClient userServiceClient,
-                                CatalogServiceClient catalogServiceClient) {
+                                CatalogServiceClient catalogServiceClient,
+                                LoanEventProducer loanEventProducer) {
         this.boardGameLoanRepository = boardGameLoanRepository;
         this.userServiceClient = userServiceClient;
         this.catalogServiceClient = catalogServiceClient;
+        this.loanEventProducer = loanEventProducer;
     }
 
     @Transactional
@@ -61,7 +69,10 @@ public class BoardGameLoanService {
         loan.setNote(dto.note());
         loan.setStatus(LOAN_STATUS.PENDING);
 
-        return boardGameLoanRepository.save(loan);
+        BoardGameLoan savedLoan = boardGameLoanRepository.save(loan);
+        loanEventProducer.publish(LOAN_EVENT_TYPE.LOAN_REQUEST_CREATED, savedLoan);
+
+        return savedLoan;
     }
 
     private void validateBoardGameExists(Long boardGameId) {
@@ -87,6 +98,41 @@ public class BoardGameLoanService {
     }
 
     @Transactional
+    public BoardGameLoanResponseDTO rejectLoanRequest(Long loanId) {
+        BoardGameLoan loan = boardGameLoanRepository.findById(loanId)
+                .orElseThrow(() -> new LoanNotFoundException(loanId));
+
+        if (loan.getStatus() != LOAN_STATUS.PENDING) {
+            throw new LoanNotPendingException(loanId);
+        }
+
+        loan.setStatus(LOAN_STATUS.REJECTED);
+
+        BoardGameLoan savedLoan = boardGameLoanRepository.save(loan);
+        loanEventProducer.publish(LOAN_EVENT_TYPE.LOAN_REQUEST_REJECTED, savedLoan);
+
+        return BoardGameLoanResponseDTO.fromEntity(savedLoan);
+    }
+
+    @Transactional
+    public BoardGameLoanResponseDTO approveLoanRequest(Long loanId) {
+        BoardGameLoan loan = boardGameLoanRepository.findById(loanId)
+                .orElseThrow(() -> new LoanNotFoundException(loanId));
+
+        if (loan.getStatus() != LOAN_STATUS.PENDING) {
+            throw new LoanNotPendingException(loanId);
+        }
+
+        loan.setStatus(LOAN_STATUS.IN_BORROW);
+        loan.setBorrowedAt(LocalDate.now());
+
+        BoardGameLoan savedLoan = boardGameLoanRepository.save(loan);
+        loanEventProducer.publish(LOAN_EVENT_TYPE.LOAN_REQUEST_APPROVED, savedLoan);
+
+        return BoardGameLoanResponseDTO.fromEntity(savedLoan);
+    }
+
+    @Transactional
     public BoardGameLoanResponseDTO returnLoan(Long loanId) {
         BoardGameLoan loan = boardGameLoanRepository.findById(loanId)
                 .orElseThrow(() -> new LoanNotFoundException(loanId));
@@ -98,6 +144,19 @@ public class BoardGameLoanService {
         loan.setStatus(LOAN_STATUS.RETURNED);
         loan.setReturnedAt(LocalDate.now());
 
-        return BoardGameLoanResponseDTO.fromEntity((boardGameLoanRepository.save(loan)));
+        BoardGameLoan savedLoan = boardGameLoanRepository.save(loan);
+        publishAfterCommit(LOAN_EVENT_TYPE.LOAN_RETURNED, savedLoan);
+
+        return BoardGameLoanResponseDTO.fromEntity(savedLoan);
+    }
+
+    // now publishes event only after transaction commit (avoiding data inconsistency)
+    private void publishAfterCommit(LOAN_EVENT_TYPE eventType, BoardGameLoan loan) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                loanEventProducer.publish(eventType, loan);
+            }
+        });
     }
 }

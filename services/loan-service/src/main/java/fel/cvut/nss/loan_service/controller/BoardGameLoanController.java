@@ -27,6 +27,11 @@ public class BoardGameLoanController {
 
     @PostMapping("/request")
     public ResponseEntity<Map<String, Object>> createLoanRequest(@RequestBody @Valid CreateLoanRequestDTO dto, @AuthenticationPrincipal Jwt jwt) {
+        System.out.println("CREATE LOAN REQUEST CALLED");
+        System.out.println("DTO = " + dto);
+        System.out.println("JWT = " + jwt);
+        System.out.println("USERNAME = " + jwt.getClaimAsString("preferred_username"));
+
         String username = jwt.getClaimAsString("preferred_username");
         BoardGameLoan savedLoan = loanService.createLoanRequest(username, dto);
         BoardGameLoanResponseDTO responseData = BoardGameLoanResponseDTO.fromEntity(savedLoan);
@@ -41,6 +46,28 @@ public class BoardGameLoanController {
     @GetMapping("/requests")
     public ResponseEntity<Map<String, Object>> getAllLoanRequests() {
         List<BoardGameLoanResponseDTO> responseData = loanService.getAllLoanRequests();
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(responseData);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.SUCCESS);
+
+        return ResponseEntity.ok(wrapper.getResponse());
+    }
+
+    @PutMapping("/requests/{loanId}/reject")
+    public ResponseEntity<Map<String, Object>> rejectLoanRequest(@PathVariable Long loanId) {
+        BoardGameLoanResponseDTO responseData = loanService.rejectLoanRequest(loanId);
+
+        ResponseWrapper wrapper = new ResponseWrapper();
+        wrapper.setData(responseData);
+        wrapper.setResponseInfoMessage(ResponseWrapper.ResponseInfoCode.SUCCESS);
+
+        return ResponseEntity.ok(wrapper.getResponse());
+    }
+
+    @PutMapping("/requests/{loanId}/approve")
+    public ResponseEntity<Map<String, Object>> approveLoanRequest(@PathVariable Long loanId) {
+        BoardGameLoanResponseDTO responseData = loanService.approveLoanRequest(loanId);
 
         ResponseWrapper wrapper = new ResponseWrapper();
         wrapper.setData(responseData);
