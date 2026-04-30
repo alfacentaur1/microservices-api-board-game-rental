@@ -5,10 +5,18 @@ import fel.cvut.nss.warehouse_service.model.BoardGameItem;
 
 public record BoardGameItemResponseDTO (
         BOARD_GAME_STATE boardGameState,
-        int serialNumber,
-        Long warehouseId
+        Integer serialNumber,
+        Long warehouseId,
+        Long catalogGameId,
+        Long loanGameId
 ) {
     public BoardGameItemResponseDTO(BoardGameItem boardGameItem) {
-        this(boardGameItem.getBoardGameState(),  boardGameItem.getSerialNumber(), boardGameItem.getWarehouse().getId());
+        this(
+                boardGameItem.getBoardGameState(),
+                boardGameItem.getSerialNumber(),
+                boardGameItem.getWarehouse().getId(),
+                boardGameItem.getCatalogGameId(),
+                boardGameItem.getLoanGameId()
+        );
     }
 }

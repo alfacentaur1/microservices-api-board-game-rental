@@ -1,10 +1,8 @@
 package fel.cvut.nss.warehouse_service.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.NotBlank;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,18 +13,18 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Warehouse {
-    public Warehouse(String name) {
+    public Warehouse(@NonNull String name) {
         boardGameItems = new ArrayList<>();
         this.name = name;
     }
 
-
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
 
     @Basic(optional = false)
     @Column(name = "name", nullable = false, unique = false)
+    @NotBlank
     private String name;
 
     @Embedded
@@ -35,5 +33,9 @@ public class Warehouse {
     private Address address;
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BoardGameItem> boardGameItems;
+    private List<BoardGameItem> boardGameItems = new ArrayList<>();
+
+    public void addBoardGameItem(BoardGameItem boardGameItem) {
+        boardGameItems.add(boardGameItem);
+    }
 }

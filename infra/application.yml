@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+application:
+  name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/boardgamerental
+  cloud:
+    gateway:
+      routes:
+        - id: user-service-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+        - id: auth-service-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+        - id: warehouse-service-route
+          uri: lb://warehouse-service
+          predicates:
+            - Path=/api/warehouse/**
+        - id: catalog-service-route
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/catalog/**
+        - id: loan-service-route
+          uri: lb://loan-service
+          predicates:
+            - Path=/api/loans/**
+
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+  client:
+    service-url:
+      defaultZone: http://eureka:eureka@localhost:8761/eureka/

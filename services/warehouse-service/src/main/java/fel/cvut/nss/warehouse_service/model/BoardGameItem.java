@@ -1,10 +1,11 @@
 package fel.cvut.nss.warehouse_service.model;
 
+
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -13,15 +14,19 @@ import lombok.Setter;
 @NoArgsConstructor
 public class BoardGameItem {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
 
     @Enumerated(EnumType.STRING)
     private BOARD_GAME_STATE boardGameState;
 
-    private int serialNumber;
+    private Integer serialNumber;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
+
+
+    private Long catalogGameId;
+    private Long loanGameId;
 }

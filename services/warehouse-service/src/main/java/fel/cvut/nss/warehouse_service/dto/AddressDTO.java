@@ -5,7 +5,7 @@ import fel.cvut.nss.warehouse_service.model.Address;
 public record AddressDTO(
         String city,
         String country,
-        int postalCode,
+        Integer postalCode,
         String street,
         String streetNumber
 ) {
