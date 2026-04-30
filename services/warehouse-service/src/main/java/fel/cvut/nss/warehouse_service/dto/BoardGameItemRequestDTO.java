@@ -7,14 +7,23 @@ import fel.cvut.nss.warehouse_service.model.Warehouse;
 public record BoardGameItemRequestDTO (
         Long id,
         BOARD_GAME_STATE boardGameState,
-        int serialNumber,
-        Long warehouseId
+        Integer serialNumber,
+        Long warehouseId,
+        Long catalogGameId,
+        Long loanGameId
 ) {
     public BoardGameItem toEntity(Warehouse warehouse) {
-        return new BoardGameItem(id, boardGameState, serialNumber, warehouse);
+        return new BoardGameItem(id, boardGameState, serialNumber, warehouse, catalogGameId, loanGameId);
     }
 
     public BoardGameItemRequestDTO(BoardGameItem boardGameItem) {
-        this(boardGameItem.getId(), boardGameItem.getBoardGameState(), boardGameItem.getSerialNumber(), boardGameItem.getWarehouse().getId());
+        this(
+                boardGameItem.getId(),
+                boardGameItem.getBoardGameState(),
+                boardGameItem.getSerialNumber(),
+                boardGameItem.getWarehouse().getId(),
+                boardGameItem.getCatalogGameId(),
+                boardGameItem.getLoanGameId()
+        );
     }
 }
