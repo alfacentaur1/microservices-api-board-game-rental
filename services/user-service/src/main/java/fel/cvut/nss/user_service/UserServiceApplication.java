@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
+/**
+ * @author Matěj Kovařík
+ */
 public class UserServiceApplication {
 
 	public static void main(String[] args) {

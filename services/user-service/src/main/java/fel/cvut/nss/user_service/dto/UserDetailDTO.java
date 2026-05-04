@@ -3,6 +3,9 @@ package fel.cvut.nss.user_service.dto;
 import fel.cvut.nss.user_service.model.User;
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record UserDetailDTO(
         String username,
         String phoneNumber,

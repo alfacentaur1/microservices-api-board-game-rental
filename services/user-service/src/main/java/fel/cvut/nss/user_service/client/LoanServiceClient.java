@@ -8,6 +8,9 @@ import java.util.Arrays;
 import java.util.List;
 
 @Component
+/**
+ * @author Matěj Kovařík
+ */
 public class LoanServiceClient {
     private final RestTemplate restTemplate;
 

@@ -8,6 +8,11 @@ import lombok.Setter;
 import jakarta.validation.constraints.*;
 
 
+/**
+ * Embeddable address value object used by warehouses.
+ *
+ * @author Matěj Kovařík
+ */
 @Getter
 @Setter
 @Embeddable
@@ -22,6 +27,7 @@ public class Address {
 
     @Min(1)
     @Max(99999)
+    @NotNull
     private Integer postalCode;
 
     @NotBlank

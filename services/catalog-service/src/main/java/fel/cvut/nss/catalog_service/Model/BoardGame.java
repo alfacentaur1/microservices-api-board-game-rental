@@ -11,6 +11,9 @@ import java.util.*;
 @Entity
 @Getter
 @Setter
+/**
+ * @author Matěj Kovařík
+ */
 public class BoardGame {
     @Id @GeneratedValue
     private Long id;

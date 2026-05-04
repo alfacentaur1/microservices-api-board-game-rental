@@ -11,9 +11,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+/**
+ * Converts servlet container errors to the service response format.
+ *
+ * @author Matěj Kovařík
+ */
 @RestController
-public class CustomErrorController implements ErrorController {
+public final class CustomErrorController implements ErrorController {
 
+    /**
+     * Handles requests forwarded to the default error path.
+     *
+     * @param request servlet request containing error status attributes
+     * @return structured response matching the detected HTTP error status
+     */
     @RequestMapping("/error")
     public ResponseEntity<Map<String, Object>> handleError(HttpServletRequest request) {
         Object statusAttribute = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);

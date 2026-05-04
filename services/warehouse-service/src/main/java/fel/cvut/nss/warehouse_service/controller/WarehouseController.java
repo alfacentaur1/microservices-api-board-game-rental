@@ -12,17 +12,33 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * REST controller exposing warehouse and board game item endpoints.
+ *
+ * @author Matěj Kovařík
+ */
 @RestController
 @RequestMapping("/api/warehouse")
-public class WarehouseController {
+public final class WarehouseController {
 
     private final WarehouseService warehouseService;
 
+    /**
+     * Creates a controller with the warehouse service dependency.
+     *
+     * @param warehouseService service handling warehouse operations
+     */
     @Autowired
     public WarehouseController(WarehouseService warehouseService) {
         this.warehouseService = warehouseService;
     }
 
+    /**
+     * Returns warehouse detail by identifier.
+     *
+     * @param id warehouse identifier
+     * @return wrapped warehouse response
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getWarehouse(@PathVariable Long id) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -30,6 +46,12 @@ public class WarehouseController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
     }
 
+    /**
+     * Creates a warehouse with the supplied name.
+     *
+     * @param name requested warehouse name
+     * @return wrapped created warehouse response
+     */
     @PostMapping("/")
     public ResponseEntity<Map<String, Object>> createWarehouse(@RequestBody String name) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -37,6 +59,12 @@ public class WarehouseController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
+    /**
+     * Updates warehouse data from the request body.
+     *
+     * @param warehouseRequestDTO warehouse update data
+     * @return empty successful response
+     */
     @PutMapping("/")
     public ResponseEntity<Map<String, Object>> editWarehouse (@Valid @RequestBody WarehouseRequestDTO warehouseRequestDTO) {
         warehouseService.updateWarehouse(
@@ -47,6 +75,12 @@ public class WarehouseController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    /**
+     * Adds a board game item to a warehouse.
+     *
+     * @param boardGameItemRequestDTO item creation data
+     * @return wrapped created item response
+     */
     @PostMapping("/items/")
     public ResponseEntity<Map<String, Object>> addItem(@Valid @RequestBody BoardGameItemRequestDTO boardGameItemRequestDTO) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -55,6 +89,12 @@ public class WarehouseController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
+    /**
+     * Returns a board game item by identifier.
+     *
+     * @param id board game item identifier
+     * @return wrapped board game item response
+     */
     @GetMapping("/items/{id}")
     public ResponseEntity<Map<String, Object>> getItem(@PathVariable Long id) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -62,6 +102,12 @@ public class WarehouseController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.OK);
     }
 
+    /**
+     * Deletes a board game item by identifier.
+     *
+     * @param id board game item identifier
+     * @return empty successful response
+     */
     @DeleteMapping("/items/{id}")
     public ResponseEntity<Map<String, Object>> deleteItem(@PathVariable Long id) {
         warehouseService.deleteItem(id);

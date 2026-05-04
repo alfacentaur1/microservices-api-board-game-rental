@@ -7,6 +7,9 @@ import org.springframework.cloud.loadbalancer.annotation.LoadBalancerClients;
 
 @SpringBootApplication
 @LoadBalancerClients(defaultConfiguration = CustomLoadBalancerConfiguration.class)
+/**
+ * @author Matěj Kovařík
+ */
 public class ApiGatewayApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ApiGatewayApplication.class, args);

@@ -3,6 +3,9 @@ package fel.cvut.nss.user_service.dto;
 import fel.cvut.nss.user_service.model.USER_ROLE;
 import jakarta.validation.constraints.*;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record UserRequestDTO(
         @NotBlank(message = "Email is required")
         @Email(message = "Invalid email format")

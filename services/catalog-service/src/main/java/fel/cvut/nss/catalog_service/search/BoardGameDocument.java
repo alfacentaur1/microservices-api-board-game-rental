@@ -11,6 +11,9 @@ import java.util.List;
 @Document(indexName = "board_games")
 @Getter
 @Setter
+/**
+ * @author Matěj Kovařík
+ */
 public class BoardGameDocument {
     @Id
     private Long id;

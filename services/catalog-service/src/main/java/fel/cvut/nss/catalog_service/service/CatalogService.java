@@ -28,6 +28,9 @@ import java.util.stream.Collectors;
 
 @Log
 @Service
+/**
+ * @author Matěj Kovařík
+ */
 public class CatalogService {
     private final CategoryRepository categoryRepository;
     private final BoardGameRepository boardGameRepository;

@@ -17,6 +17,9 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/catalog")
+/**
+ * @author Matěj Kovařík
+ */
 public class CatalogController {
 
     private final CatalogService catalogService;

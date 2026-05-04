@@ -2,6 +2,9 @@ package fel.cvut.nss.user_service.dto;
 
 import fel.cvut.nss.user_service.model.Address;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record AddressDTO(
         String city,
         String country,

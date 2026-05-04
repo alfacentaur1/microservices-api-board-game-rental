@@ -14,6 +14,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+/**
+ * @author Matěj Kovařík
+ */
 public class SecurityConfig {
 
     @Bean

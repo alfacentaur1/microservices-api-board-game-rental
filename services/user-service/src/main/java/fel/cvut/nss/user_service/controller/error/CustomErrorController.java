@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
+/**
+ * @author Matěj Kovařík
+ */
 public class CustomErrorController implements ErrorController {
 
     @RequestMapping("/error")

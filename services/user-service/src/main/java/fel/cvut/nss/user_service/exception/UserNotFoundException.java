@@ -1,5 +1,8 @@
 package fel.cvut.nss.user_service.exception;
 
+/**
+ * @author Matěj Kovařík
+ */
 public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(Long id) {
         // Convert the Long ID to a String error message

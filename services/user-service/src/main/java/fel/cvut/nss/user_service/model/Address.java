@@ -11,6 +11,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+/**
+ * @author Matěj Kovařík
+ */
 public class Address {
     @Id
     @GeneratedValue

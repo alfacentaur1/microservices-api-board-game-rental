@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+/**
+ * @author Matěj Kovařík
+ */
 public class HazelcastConfig {
     @Bean
     public Config customDazelcastConfig() {

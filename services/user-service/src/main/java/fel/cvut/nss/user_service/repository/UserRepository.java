@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+/**
+ * @author Matěj Kovařík
+ */
 public interface UserRepository extends JpaRepository<User, Long> {
     Boolean existsByEmail(String email);
     boolean existsByUsername(String username);

@@ -7,6 +7,9 @@ import org.springframework.cloud.loadbalancer.support.LoadBalancerClientFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
+/**
+ * @author Matěj Kovařík
+ */
 public class CustomLoadBalancerConfiguration {
 
     @Bean

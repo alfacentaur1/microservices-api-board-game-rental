@@ -23,6 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+/**
+ * @author Matěj Kovařík
+ */
 public class KeycloakUserService {
 
     private final UserRepository userRepository;

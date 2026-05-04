@@ -4,6 +4,9 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record BoardGameRequestDTO(
         @NotBlank(message = "Game name is required")
         @Size(max = 255)

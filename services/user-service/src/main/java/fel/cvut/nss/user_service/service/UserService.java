@@ -13,6 +13,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 @Service
 public class UserService {
     private final UserRepository userRepository;

@@ -9,6 +9,9 @@ import java.time.LocalDate;
 @Entity
 @Getter
 @Setter
+/**
+ * @author Matěj Kovařík
+ */
 public class BoardGameLoan {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -13,6 +13,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+/**
+ * @author Matěj Kovařík
+ */
 public class Category {
     @Id @GeneratedValue
     private Long id;

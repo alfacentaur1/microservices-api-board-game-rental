@@ -20,6 +20,9 @@ import org.springframework.web.client.HttpClientErrorException;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 @Service
 public class BoardGameLoanService {
     private static final int MIN_KARMA_TO_BORROW = 70;
