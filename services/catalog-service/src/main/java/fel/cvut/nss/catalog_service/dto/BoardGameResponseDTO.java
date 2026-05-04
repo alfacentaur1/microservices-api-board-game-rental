@@ -5,6 +5,9 @@ import fel.cvut.nss.catalog_service.Model.Category;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record BoardGameResponseDTO(
         Long id,
         String name,

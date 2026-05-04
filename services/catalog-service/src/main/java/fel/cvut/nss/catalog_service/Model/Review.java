@@ -8,6 +8,9 @@ import lombok.Setter;
 @Entity
 @Setter
 @Getter
+/**
+ * @author Matěj Kovařík
+ */
 public class Review {
     @Id @GeneratedValue
     private Long id;

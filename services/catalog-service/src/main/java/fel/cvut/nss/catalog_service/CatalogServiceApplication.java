@@ -8,6 +8,9 @@ import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
 @EnableCaching
+/**
+ * @author Matěj Kovařík
+ */
 public class CatalogServiceApplication {
 
 	public static void main(String[] args) {

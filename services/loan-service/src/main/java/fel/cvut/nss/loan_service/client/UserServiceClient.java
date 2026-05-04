@@ -6,6 +6,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 @Component
+/**
+ * @author Matěj Kovařík
+ */
 public class UserServiceClient {
     private final RestTemplate restTemplate;
 

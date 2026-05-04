@@ -4,9 +4,15 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author Matěj Kovařík
+ */
 public class ResponseWrapper {
     private Map<String, Object> response = new HashMap<>();
 
+    /**
+     * @author Matěj Kovařík
+     */
     public enum ResponseInfoCode {
         ERROR_INVALID_REQUEST_FORMAT,
         ERROR_ENDPOINT_NOT_FOUND,

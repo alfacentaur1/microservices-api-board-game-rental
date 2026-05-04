@@ -2,6 +2,9 @@ package fel.cvut.nss.user_service.dto;
 
 import jakarta.validation.constraints.*;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record UserUpdateDTO(
         @NotBlank(message = "Phone number is required")
         String phoneNumber,

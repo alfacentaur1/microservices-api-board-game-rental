@@ -5,10 +5,18 @@ import lombok.extern.java.Log;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+/**
+ * Consumes loan lifecycle events and applies warehouse-side reactions.
+ */
 @Component
 @Log
-public class LoanEventListener {
+public final class LoanEventListener {
 
+    /**
+     * Handles incoming loan events from Kafka.
+     *
+     * @param event loan event payload
+     */
     @KafkaListener(topics = "loan-events", groupId = "warehouse-service-group")
     public void handleLoanEvent(LoanEventDTO event) {
         log.info("Warehouse-service received loan event: " + event);

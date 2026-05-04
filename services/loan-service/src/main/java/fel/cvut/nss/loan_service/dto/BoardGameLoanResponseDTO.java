@@ -5,6 +5,9 @@ import fel.cvut.nss.loan_service.model.LOAN_STATUS;
 
 import java.time.LocalDate;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record BoardGameLoanResponseDTO (
         Long id,
         Long userId,

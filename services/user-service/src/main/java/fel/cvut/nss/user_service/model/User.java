@@ -12,6 +12,9 @@ import java.util.List;
 @Getter
 @Setter
 @Table(name = "users")
+/**
+ * @author Matěj Kovařík
+ */
 public class User {
     @Id
     @GeneratedValue

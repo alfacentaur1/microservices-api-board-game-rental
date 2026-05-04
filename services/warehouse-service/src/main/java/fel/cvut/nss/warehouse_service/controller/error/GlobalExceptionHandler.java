@@ -11,9 +11,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
 
+/**
+ * Handles application exceptions and converts them to structured API responses.
+ *
+ * @author Matěj Kovařík
+ */
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public final class GlobalExceptionHandler {
 
+    /**
+     * Handles missing domain objects.
+     *
+     * @param e thrown object-not-found exception
+     * @return structured not-found response
+     */
     @ExceptionHandler(ObjectNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleObjectNotFoundException(ObjectNotFoundException e) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -24,6 +35,12 @@ public class GlobalExceptionHandler {
     }
 
 
+    /**
+     * Handles generic exceptions not covered by more specific handlers.
+     *
+     * @param e thrown exception
+     * @return structured bad-request response
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleException(Exception e) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -34,6 +51,12 @@ public class GlobalExceptionHandler {
     }
 
 
+    /**
+     * Handles attempts to create a duplicate warehouse.
+     *
+     * @param e thrown duplicate warehouse exception
+     * @return structured conflict response
+     */
     @ExceptionHandler(WarehouseAlreadyExistsException.class)
     public ResponseEntity<Map<String, Object>> handleWarehouseAlreadyExistsException(WarehouseAlreadyExistsException e) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -44,6 +67,12 @@ public class GlobalExceptionHandler {
     }
 
 
+    /**
+     * Handles attempts to create a duplicate board game item.
+     *
+     * @param e thrown duplicate item exception
+     * @return structured conflict response
+     */
     @ExceptionHandler(ItemAlreadyExistsException.class)
     public ResponseEntity<Map<String, Object>> handleItemAlreadyExistsException(ItemAlreadyExistsException e) {
         ResponseWrapper wrapper = new ResponseWrapper();

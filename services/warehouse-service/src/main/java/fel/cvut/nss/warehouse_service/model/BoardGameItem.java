@@ -7,6 +7,11 @@ import lombok.*;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Entity representing one physical board game item stored in a warehouse.
+ *
+ * @author Matěj Kovařík
+ */
 @Getter
 @Setter
 @Entity

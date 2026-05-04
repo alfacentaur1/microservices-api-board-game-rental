@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
+/**
+ * @author Matěj Kovařík
+ */
 @Component
 @Slf4j
 public class LoanEventProducer {

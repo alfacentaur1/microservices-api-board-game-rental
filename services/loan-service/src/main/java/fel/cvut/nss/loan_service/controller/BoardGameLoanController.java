@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * @author Matěj Kovařík
+ */
 @RestController
 @RequestMapping("/api/loans")
 public class BoardGameLoanController {

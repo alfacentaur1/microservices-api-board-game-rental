@@ -14,6 +14,9 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+/**
+ * @author Matěj Kovařík
+ */
 public class AuthController {
 
     private final KeycloakUserService keycloakUserService;

@@ -8,6 +8,9 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 
 @Configuration
 @EnableWebFluxSecurity
+/**
+ * @author Matěj Kovařík
+ */
 public class SecurityConfig {
 
     @Bean

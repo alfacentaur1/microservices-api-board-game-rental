@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record CreateLoanRequestDTO (
     @NotNull
     Long boardGameId,

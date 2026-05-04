@@ -2,6 +2,9 @@ package fel.cvut.nss.catalog_service.dto;
 
 import fel.cvut.nss.catalog_service.Model.Review;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record ReviewDTO(
         Long id,
         String comment,

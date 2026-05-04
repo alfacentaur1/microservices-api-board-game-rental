@@ -9,6 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 @Repository
+/**
+ * @author Matěj Kovařík
+ */
 public interface BoardGameLoanRepository extends JpaRepository<BoardGameLoan, Long> {
 
     // a temporary availability check for now :)

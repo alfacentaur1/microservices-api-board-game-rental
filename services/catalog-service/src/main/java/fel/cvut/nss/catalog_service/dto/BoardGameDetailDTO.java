@@ -4,6 +4,9 @@ import fel.cvut.nss.catalog_service.Model.BoardGame;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * @author Matěj Kovařík
+ */
 public record BoardGameDetailDTO(
         Long id,
         String name,
