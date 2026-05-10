@@ -1,7 +1,8 @@
 package fel.cvut.nss.loan_service.dto;
 
 /**
- * @author Matěj Kovařík
+ * Represents internal user details.
+ * Used for inter-service communication to check user eligibility (e.g., karma).
  */
 public record UserInternalDTO(
         Long id,

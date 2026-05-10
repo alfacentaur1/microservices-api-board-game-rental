@@ -3,7 +3,7 @@ package fel.cvut.nss.catalog_service.dto;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * @author Matěj Kovařík
+ * Request payload for creating a category.
  */
 public record CategoryDTO(
         @NotBlank(message = "Category name cannot be empty")

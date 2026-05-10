@@ -1,11 +1,11 @@
 package fel.cvut.nss.catalog_service.dto;
 
-import fel.cvut.nss.catalog_service.Model.BoardGame;
+import fel.cvut.nss.catalog_service.model.BoardGame;
 import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * @author Matěj Kovařík
+ * Detailed board game view including reviews and warehouse stock.
  */
 public record BoardGameDetailDTO(
         Long id,
@@ -17,6 +17,13 @@ public record BoardGameDetailDTO(
         List<ReviewDTO> reviews,
         List<BoardGameItemDTO> warehouseItems
 ) {
+    /**
+     * Creates a detailed DTO from a board game entity.
+     *
+     * @param game board game entity
+     * @param warehouseItems warehouse stock items
+     * @return mapped detailed DTO
+     */
     public static BoardGameDetailDTO fromEntity(BoardGame game, List<BoardGameItemDTO> warehouseItems) {
         return new BoardGameDetailDTO(
                 game.getId(),

@@ -1,10 +1,11 @@
 package fel.cvut.nss.loan_service.exception;
 
 /**
- * @author Matěj Kovařík
+ * Exception thrown when a user attempts to request a loan but their karma score
+ * is below the required minimum threshold.
  */
-public class UserKarmaTooLowException extends RuntimeException{
+public class UserKarmaTooLowException extends RuntimeException {
     public UserKarmaTooLowException(Integer karma) {
-        super("User has not enough karma (" + karma + ") to create a loan request");
+        super("User karma (" + karma + ") is too low to borrow a board game");
     }
 }

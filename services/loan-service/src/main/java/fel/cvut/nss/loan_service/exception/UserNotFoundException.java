@@ -1,7 +1,7 @@
 package fel.cvut.nss.loan_service.exception;
 
 /**
- * @author Matěj Kovařík
+ * Exception thrown when a requested user cannot be found in the User Service.
  */
 public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(Long userId) {
@@ -11,5 +11,4 @@ public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(String username) {
         super("User with username " + username + " not found");
     }
-
 }

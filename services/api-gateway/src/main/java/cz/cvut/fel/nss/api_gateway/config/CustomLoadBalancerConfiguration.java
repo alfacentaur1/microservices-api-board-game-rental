@@ -12,6 +12,13 @@ import org.springframework.core.env.Environment;
  */
 public class CustomLoadBalancerConfiguration {
 
+    /**
+     * Creates a random load balancer for the current service.
+     *
+     * @param environment Spring environment used to resolve the service name
+     * @param loadBalancerClientFactory factory providing service instance suppliers
+     * @return random load balancer for the current service
+     */
     @Bean
     public ReactorServiceInstanceLoadBalancer randomLoadBalancer(Environment environment,
                                                                  LoadBalancerClientFactory loadBalancerClientFactory) {

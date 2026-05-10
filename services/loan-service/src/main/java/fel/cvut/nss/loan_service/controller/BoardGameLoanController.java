@@ -24,17 +24,25 @@ import java.util.Map;
 public class BoardGameLoanController {
     private final BoardGameLoanService loanService;
 
+    /**
+     * Creates a new BoardGameLoanController.
+     *
+     * @param loanService the service used for loan operations
+     */
     public BoardGameLoanController(BoardGameLoanService loanService) {
         this.loanService = loanService;
     }
 
+    /**
+     * Creates a new loan request for a board game.
+     * Extracts the user's username from the provided JWT token.
+     *
+     * @param dto the details of the loan request
+     * @param jwt the JWT token of the authenticated user
+     * @return HTTP 201 with the created loan response data
+     */
     @PostMapping("/request")
     public ResponseEntity<Map<String, Object>> createLoanRequest(@RequestBody @Valid CreateLoanRequestDTO dto, @AuthenticationPrincipal Jwt jwt) {
-        System.out.println("CREATE LOAN REQUEST CALLED");
-        System.out.println("DTO = " + dto);
-        System.out.println("JWT = " + jwt);
-        System.out.println("USERNAME = " + jwt.getClaimAsString("preferred_username"));
-
         String username = jwt.getClaimAsString("preferred_username");
         BoardGameLoan savedLoan = loanService.createLoanRequest(username, dto);
         BoardGameLoanResponseDTO responseData = BoardGameLoanResponseDTO.fromEntity(savedLoan);
@@ -46,6 +54,11 @@ public class BoardGameLoanController {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.CREATED);
     }
 
+    /**
+     * Retrieves a list of all pending loan requests.
+     *
+     * @return HTTP 200 with a list of pending loan requests
+     */
     @GetMapping("/requests")
     public ResponseEntity<Map<String, Object>> getAllLoanRequests() {
         List<BoardGameLoanResponseDTO> responseData = loanService.getAllLoanRequests();
@@ -57,6 +70,12 @@ public class BoardGameLoanController {
         return ResponseEntity.ok(wrapper.getResponse());
     }
 
+    /**
+     * Rejects a pending loan request.
+     *
+     * @param loanId the ID of the loan to reject
+     * @return HTTP 200 with the updated loan data
+     */
     @PutMapping("/requests/{loanId}/reject")
     public ResponseEntity<Map<String, Object>> rejectLoanRequest(@PathVariable Long loanId) {
         BoardGameLoanResponseDTO responseData = loanService.rejectLoanRequest(loanId);
@@ -68,6 +87,12 @@ public class BoardGameLoanController {
         return ResponseEntity.ok(wrapper.getResponse());
     }
 
+    /**
+     * Approves a pending loan request, which initiates the payment saga.
+     *
+     * @param loanId the ID of the loan to approve
+     * @return HTTP 200 with the updated loan data
+     */
     @PutMapping("/requests/{loanId}/approve")
     public ResponseEntity<Map<String, Object>> approveLoanRequest(@PathVariable Long loanId) {
         BoardGameLoanResponseDTO responseData = loanService.approveLoanRequest(loanId);
@@ -79,6 +104,12 @@ public class BoardGameLoanController {
         return ResponseEntity.ok(wrapper.getResponse());
     }
 
+    /**
+     * Returns an active board game loan.
+     *
+     * @param loanId the ID of the loan to return
+     * @return HTTP 200 with the updated loan data
+     */
     @PutMapping("/{loanId}/return")
     public ResponseEntity<Map<String, Object>> returnLoan(@PathVariable Long loanId) {
         BoardGameLoanResponseDTO responseData = loanService.returnLoan(loanId);

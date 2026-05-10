@@ -36,10 +36,23 @@ public class KeycloakUserService {
     @Value("${keycloak.realm}")
     private String realm;
 
+    /**
+     * Creates a new Keycloak-backed user service.
+     *
+     * @param userRepository repository used to persist local user data
+     */
     public KeycloakUserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Creates a user account in Keycloak using admin credentials.
+     *
+     * @param username username to create
+     * @param email email address to assign
+     * @param password initial password
+     * @throws RuntimeException when Keycloak rejects the creation request
+     */
     public void createUser(String username, String email, String password) throws RuntimeException {
         Keycloak keycloak = KeycloakBuilder.builder()
                 .serverUrl(serverUrl)
@@ -73,6 +86,13 @@ public class KeycloakUserService {
     @Value("${keycloak.client-secret}")
     private String clientSecret;
 
+    /**
+     * Authenticates a user and returns access token data.
+     *
+     * @param username username used for login
+     * @param password password used for login
+     * @return token payload containing access and refresh tokens
+     */
     public Map<String, Object> login(String username, String password) {
         Keycloak keycloak = KeycloakBuilder.builder()
                 .serverUrl(serverUrl)
@@ -93,6 +113,14 @@ public class KeycloakUserService {
         return result;
     }
 
+    /**
+     * Registers a user in Keycloak and stores the local profile snapshot.
+     *
+     * @param dto registration payload
+     * @return persisted local user entity
+     * @throws UserAlreadyExistsException when the email or username already exists locally
+     * @throws RuntimeException when Keycloak rejects the creation request
+     */
     @Transactional
     public User registerUser(UserRequestDTO dto) {
         if (Boolean.TRUE.equals(userRepository.existsByEmail(dto.email()))) {

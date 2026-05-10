@@ -3,7 +3,7 @@ package fel.cvut.nss.user_service.dto;
 import java.time.LocalDate;
 
 /**
- * @author Matěj Kovařík
+ * Loan snapshot returned by the loan service.
  */
 public record LoanDTO(
         Long id,

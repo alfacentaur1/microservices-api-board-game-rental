@@ -12,6 +12,12 @@ import org.springframework.context.annotation.Configuration;
  */
 public class RouteConfig {
 
+    /**
+     * Builds the gateway routes for all backend services.
+     *
+     * @param builder route builder
+     * @return configured route locator
+     */
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()

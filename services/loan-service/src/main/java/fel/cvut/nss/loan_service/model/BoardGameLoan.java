@@ -5,7 +5,13 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Entity representing a board game loan.
+ * Tracks the lifecycle of a loan request from creation through approval, active borrowing, and return.
+ */
 @Entity
 @Getter
 @Setter
@@ -24,6 +30,11 @@ public class BoardGameLoan {
     private LocalDate borrowedAt;
     private LocalDate dueDate;
     private LocalDate returnedAt;
+
+    private Long paymentMethodId;
+
+    @OneToMany(mappedBy = "boardGameLoan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Payment> payments = new ArrayList<>();
 
     @Column(length = 500)
     private String note;

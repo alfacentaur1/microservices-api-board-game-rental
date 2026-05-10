@@ -1,7 +1,7 @@
 package fel.cvut.nss.catalog_service.dto;
 
 /**
- * @author Matěj Kovařík
+ * Warehouse item information for a board game copy.
  */
 public record BoardGameItemDTO(
         Long id,

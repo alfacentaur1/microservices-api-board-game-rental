@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * @author Matěj Kovařík
+ * Request payload for creating a new board game.
  */
 public record BoardGameRequestDTO(
         @NotBlank(message = "Game name is required")

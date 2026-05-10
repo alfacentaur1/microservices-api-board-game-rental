@@ -15,7 +15,7 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
-        spring.json.add.type.headers: false
+        spring.json.add.type.headers: true
     consumer:
       group-id: loan-service-group
       auto-offset-reset: earliest
@@ -23,12 +23,12 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
-        spring.json.use.type.headers: false
-        spring.json.value.default.type: fel.cvut.nss.loan_service.dto.LoanEventDTO
+        spring.json.use.type.headers: true
 
 loan-service:
   kafka:
-    topic: loan-events
+    loan-topic: loan-events
+    payment-topic: payment-events
 
 eureka:
   instance:

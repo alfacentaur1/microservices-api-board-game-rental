@@ -4,6 +4,7 @@ import fel.cvut.nss.user_service.client.LoanServiceClient;
 import fel.cvut.nss.user_service.dto.*;
 import fel.cvut.nss.user_service.exception.UserAlreadyExistsException;
 import fel.cvut.nss.user_service.exception.UserNotFoundException;
+import fel.cvut.nss.user_service.exception.UserUsernameNotFoundException;
 import fel.cvut.nss.user_service.model.Address;
 import fel.cvut.nss.user_service.model.USER_ROLE;
 import fel.cvut.nss.user_service.model.User;
@@ -21,11 +22,23 @@ public class UserService {
     private final UserRepository userRepository;
     private final LoanServiceClient loanServiceClient;
 
+    /**
+     * Creates a new user service.
+     *
+     * @param userRepository repository used to persist users
+     * @param loanServiceClient client used to fetch loan data for user details
+     */
     public UserService(UserRepository userRepository, LoanServiceClient loanServiceClient) {
         this.userRepository = userRepository;
         this.loanServiceClient = loanServiceClient;
     }
 
+    /**
+     * Decreases the karma score for a user.
+     *
+     * @param userId identifier of the user whose karma should be reduced
+     * @throws UserNotFoundException when the user does not exist
+     */
     @Transactional
     public void decreaseKarma(Long userId) {
         User user = userRepository.findById(userId)
@@ -34,6 +47,13 @@ public class UserService {
         userRepository.save(user);
     }
 
+    /**
+     * Returns a detailed profile view for a user.
+     *
+     * @param userId identifier of the requested user
+     * @return user detail DTO enriched with loan data
+     * @throws UserNotFoundException when the user does not exist
+     */
     @Transactional
     public void increaseKarma(Long userId) {
         User user = userRepository.findById(userId)
@@ -50,6 +70,14 @@ public class UserService {
         return UserDetailDTO.fromEntity(user, loans);
     }
 
+    /**
+     * Updates editable user profile fields.
+     *
+     * @param userId identifier of the user being updated
+     * @param dto update payload
+     * @return updated user detail DTO enriched with loan data
+     * @throws UserNotFoundException when the user does not exist
+     */
     @Transactional
     public UserDetailDTO updateUserDetail(Long userId, UserUpdateDTO dto) {
         User user = userRepository.findById(userId)
@@ -76,7 +104,7 @@ public class UserService {
 
     public UserInternalDTO getInternalUserByUsername(String username) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundException(username));
+                .orElseThrow(() -> new UserUsernameNotFoundException(username));
 
         return new UserInternalDTO(
                 user.getId(),

@@ -1,4 +1,4 @@
-package fel.cvut.nss.catalog_service.Model;
+package fel.cvut.nss.catalog_service.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 /**
- * @author Matěj Kovařík
+ * Category entity used to group board games.
  */
 public class Category {
     @Id @GeneratedValue
@@ -24,6 +24,11 @@ public class Category {
     @Column(unique = true, nullable = false)
     private String name;
 
+    /**
+     * Creates a category with the given name.
+     *
+     * @param name category name
+     */
     public Category(String name) {
         this.name = name;
     }

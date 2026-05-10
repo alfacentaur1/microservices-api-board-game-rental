@@ -1,9 +1,9 @@
 package fel.cvut.nss.catalog_service.dto;
 
-import fel.cvut.nss.catalog_service.Model.Review;
+import fel.cvut.nss.catalog_service.model.Review;
 
 /**
- * @author Matěj Kovařík
+ * Review response payload.
  */
 public record ReviewDTO(
         Long id,
@@ -11,6 +11,12 @@ public record ReviewDTO(
         Integer value,
         Long authorId
 ) {
+    /**
+     * Creates a review DTO from a review entity.
+     *
+     * @param review review entity
+     * @return mapped review DTO
+     */
     public static ReviewDTO fromEntity(Review review) {
         return new ReviewDTO(
                 review.getId(),

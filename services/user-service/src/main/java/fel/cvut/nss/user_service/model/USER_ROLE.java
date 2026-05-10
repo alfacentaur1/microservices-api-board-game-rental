@@ -1,7 +1,7 @@
 package fel.cvut.nss.user_service.model;
 
 /**
- * @author Matěj Kovařík
+ * Supported roles for users in the user service.
  */
 public enum USER_ROLE {
     ROLE_ADMIN,

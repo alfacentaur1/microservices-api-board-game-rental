@@ -10,6 +10,11 @@ import org.springframework.context.annotation.Configuration;
  * @author Matěj Kovařík
  */
 public class HazelcastConfig {
+    /**
+     * Configures Hazelcast caches used by the catalog service.
+     *
+     * @return Hazelcast configuration with TTL for board game and review maps
+     */
     @Bean
     public Config customDazelcastConfig() {
         Config config = new Config();
