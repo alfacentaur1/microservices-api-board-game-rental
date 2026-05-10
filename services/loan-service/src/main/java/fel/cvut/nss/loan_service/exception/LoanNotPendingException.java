@@ -1,7 +1,7 @@
 package fel.cvut.nss.loan_service.exception;
 
 /**
- * @author Matěj Kovařík
+ * Exception thrown when attempting to approve or reject a loan that is no longer in the PENDING status.
  */
 public class LoanNotPendingException extends RuntimeException {
   public LoanNotPendingException(Long loanId) {

@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @Table(name = "users")
 /**
- * @author Matěj Kovařík
+ * Persistent user profile stored by the user service.
  */
 public class User {
     @Id

@@ -1,12 +1,12 @@
 package fel.cvut.nss.catalog_service.dto;
 
-import fel.cvut.nss.catalog_service.Model.BoardGame;
-import fel.cvut.nss.catalog_service.Model.Category;
+import fel.cvut.nss.catalog_service.model.BoardGame;
+import fel.cvut.nss.catalog_service.model.Category;
 import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * @author Matěj Kovařík
+ * Response payload for a board game with category names.
  */
 public record BoardGameResponseDTO(
         Long id,
@@ -16,6 +16,12 @@ public record BoardGameResponseDTO(
         BigDecimal price,
         List<String> categoryNames
 ) {
+    /**
+     * Creates a DTO from a board game entity.
+     *
+     * @param game board game entity
+     * @return mapped DTO
+     */
     public static BoardGameResponseDTO fromEntity(BoardGame game) {
         return new BoardGameResponseDTO(
                 game.getId(),

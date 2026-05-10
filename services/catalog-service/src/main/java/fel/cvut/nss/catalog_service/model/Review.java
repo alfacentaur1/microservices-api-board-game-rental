@@ -1,4 +1,4 @@
-package fel.cvut.nss.catalog_service.Model;
+package fel.cvut.nss.catalog_service.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 @Getter
 /**
- * @author Matěj Kovařík
+ * Review entity linked to a board game.
  */
 public class Review {
     @Id @GeneratedValue

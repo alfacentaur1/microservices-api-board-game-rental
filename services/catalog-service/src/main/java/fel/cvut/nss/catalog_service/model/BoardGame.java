@@ -1,4 +1,4 @@
-package fel.cvut.nss.catalog_service.Model;
+package fel.cvut.nss.catalog_service.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -12,7 +12,7 @@ import java.util.*;
 @Getter
 @Setter
 /**
- * @author Matěj Kovařík
+ * Board game entity stored in the catalog database.
  */
 public class BoardGame {
     @Id @GeneratedValue
@@ -50,6 +50,11 @@ public class BoardGame {
     @Column(name = "warehouse_item_id")
     private Set<Integer> warehouseItemIds = new HashSet<>();
 
+    /**
+     * Adds a review to this board game and links the inverse side.
+     *
+     * @param review review to attach
+     */
     public void addReview(Review review) {
         reviews.add(review);
         review.setBoardGame(this);

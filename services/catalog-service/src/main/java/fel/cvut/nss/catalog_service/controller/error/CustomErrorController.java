@@ -17,6 +17,12 @@ import java.util.Map;
  */
 public class CustomErrorController implements ErrorController {
 
+    /**
+     * Handles framework-level errors and maps them to the service response format.
+     *
+     * @param request current HTTP request
+     * @return structured error response with the corresponding HTTP status
+     */
     @RequestMapping("/error")
     public ResponseEntity<Map<String, Object>> handleError(HttpServletRequest request) {
         Object statusAttribute = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);

@@ -1,12 +1,12 @@
 package fel.cvut.nss.catalog_service.dto;
 
-import fel.cvut.nss.catalog_service.Model.BoardGame;
+import fel.cvut.nss.catalog_service.model.BoardGame;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * @author Matěj Kovařík
+ * Summary view of a board game used in list endpoints.
  */
 public record BoardGameSummaryDTO(
         Long id,
@@ -15,6 +15,12 @@ public record BoardGameSummaryDTO(
         BigDecimal price,
         List<String> categories
 ) {
+    /**
+     * Creates a summary DTO from a board game entity.
+     *
+     * @param game board game entity
+     * @return mapped summary DTO
+     */
     public static BoardGameSummaryDTO fromEntity(BoardGame game) {
         return new BoardGameSummaryDTO(
                 game.getId(),

@@ -3,11 +3,13 @@ package fel.cvut.nss.loan_service.dto;
 import fel.cvut.nss.loan_service.model.LOAN_EVENT_TYPE;
 import fel.cvut.nss.loan_service.model.LOAN_STATUS;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * @author Matěj Kovařík
+ * Represents an event related to a loan lifecycle.
+ * Transmitted over Kafka to inform other services of changes in the loan state.
  */
 public record LoanEventDTO(
         LOAN_EVENT_TYPE eventType,
@@ -17,6 +19,6 @@ public record LoanEventDTO(
         LOAN_STATUS status,
         LocalDate dueDate,
         LocalDate returnedAt,
-        LocalDateTime occurredAt
-) {
-}
+        LocalDateTime createdAt,
+        BigDecimal dailyPrice
+) {}

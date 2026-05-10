@@ -2,7 +2,6 @@ package fel.cvut.nss.loan_service.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -19,6 +18,14 @@ import org.springframework.security.web.SecurityFilterChain;
  */
 public class SecurityConfig {
 
+    /**
+     * Configures the security filter chain.
+     * Disables CSRF (since we use stateless JWTs) and configures the OAuth2 resource server.
+     *
+     * @param http the HttpSecurity to modify
+     * @return the configured SecurityFilterChain
+     * @throws Exception if an error occurs during configuration
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -34,6 +41,11 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Configures JWT role mapping from the Keycloak token.
+     *
+     * @return JWT authentication converter with realm role mapping
+     */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();

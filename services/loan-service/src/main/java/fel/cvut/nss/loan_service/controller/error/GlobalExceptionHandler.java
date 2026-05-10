@@ -18,6 +18,12 @@ import java.util.Map;
  */
 public class GlobalExceptionHandler {
 
+    /**
+     * Handles generic unexpected exceptions.
+     *
+     * @param ex thrown exception
+     * @return HTTP 400 response body
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -25,6 +31,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.BAD_REQUEST);
     }
 
+    /**
+     * Handles cases where a requested user is not found.
+     *
+     * @param ex thrown exception
+     * @return HTTP 404 response body
+     */
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex){
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -34,6 +46,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
     }
 
+    /**
+     * Handles cases where a user attempts to borrow a game but lacks sufficient karma.
+     *
+     * @param ex thrown exception
+     * @return HTTP 400 response body
+     */
     @ExceptionHandler(UserKarmaTooLowException.class)
     public ResponseEntity<Map<String, Object>> handleUserKarmaTooLowException(UserKarmaTooLowException ex) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -43,6 +61,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.BAD_REQUEST);
     }
 
+    /**
+     * Handles cases where a requested board game does not exist in the catalog.
+     *
+     * @param ex thrown exception
+     * @return HTTP 404 response body
+     */
     @ExceptionHandler(BoardGameNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleBoardGameNotFoundException(BoardGameNotFoundException ex){
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -52,6 +76,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(wrapper.getResponse(), HttpStatus.NOT_FOUND);
     }
 
+    /**
+     * Handles cases where a requested board game is currently unavailable (e.g., already pending/borrowed).
+     *
+     * @param ex thrown exception
+     * @return HTTP 409 response body
+     */
     @ExceptionHandler(BoardGameUnavailableException.class)
     public ResponseEntity<Map<String, Object>> handleBoardGameUnavailableException(BoardGameUnavailableException ex) {
         ResponseWrapper wrapper = new ResponseWrapper();

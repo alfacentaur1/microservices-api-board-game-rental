@@ -1,7 +1,7 @@
 package fel.cvut.nss.loan_service.exception;
 
 /**
- * @author Matěj Kovařík
+ * Exception thrown when attempting to return a loan that is not in the IN_BORROW status.
  */
 public class LoanNotBorrowedException extends RuntimeException {
     public LoanNotBorrowedException(Long loanId) {

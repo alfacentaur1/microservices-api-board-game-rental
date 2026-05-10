@@ -6,7 +6,8 @@ import fel.cvut.nss.loan_service.model.LOAN_STATUS;
 import java.time.LocalDate;
 
 /**
- * @author Matěj Kovařík
+ * The response details of a board game loan.
+ * Maps entity data to a format suitable for API responses.
  */
 public record BoardGameLoanResponseDTO (
         Long id,
@@ -19,6 +20,12 @@ public record BoardGameLoanResponseDTO (
         String note,
         LOAN_STATUS status
 ) {
+    /**
+     * Converts a {@link BoardGameLoan} entity to its corresponding response DTO.
+     *
+     * @param loan the board game loan entity
+     * @return the mapped response DTO
+     */
     public static BoardGameLoanResponseDTO fromEntity(BoardGameLoan loan) {
         return new BoardGameLoanResponseDTO(
                 loan.getId(),

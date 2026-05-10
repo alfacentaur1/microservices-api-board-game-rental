@@ -19,6 +19,13 @@ import org.springframework.security.web.SecurityFilterChain;
  */
 public class SecurityConfig {
 
+    /**
+     * Builds the security filter chain for the user service.
+     *
+     * @param http HTTP security builder
+     * @return configured security filter chain
+     * @throws Exception if the security configuration cannot be built
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -26,14 +33,18 @@ public class SecurityConfig {
                 .sessionManagement(s -> s
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
-                        .anyRequest().permitAll())
-                .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+                        .requestMatchers( "/api/auth/*").permitAll()
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
 
+    /**
+     * Configures JWT role mapping from the Keycloak token.
+     *
+     * @return JWT authentication converter with realm role mapping
+     */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();

@@ -4,7 +4,7 @@ import fel.cvut.nss.user_service.model.USER_ROLE;
 import jakarta.validation.constraints.*;
 
 /**
- * @author Matěj Kovařík
+ * Registration payload for creating a new user account.
  */
 public record UserRequestDTO(
         @NotBlank(message = "Email is required")
@@ -39,6 +39,6 @@ public record UserRequestDTO(
         @NotBlank(message = "Street number is required")
         String streetNumber,
 
-        @NotNull(message = "User role is required")
+        @NotBlank(message = "User role is required")
         USER_ROLE userRole
 ) {}

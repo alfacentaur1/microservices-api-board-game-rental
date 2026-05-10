@@ -12,7 +12,7 @@ import lombok.Setter;
 @Setter
 @Entity
 /**
- * @author Matěj Kovařík
+ * Postal address attached to a user profile.
  */
 public class Address {
     @Id

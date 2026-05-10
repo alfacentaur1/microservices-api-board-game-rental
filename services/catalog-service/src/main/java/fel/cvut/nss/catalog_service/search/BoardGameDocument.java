@@ -12,7 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 /**
- * @author Matěj Kovařík
+ * Elasticsearch document for searchable board game data.
  */
 public class BoardGameDocument {
     @Id

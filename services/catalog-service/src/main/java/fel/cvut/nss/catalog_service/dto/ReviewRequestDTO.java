@@ -3,7 +3,7 @@ package fel.cvut.nss.catalog_service.dto;
 import jakarta.validation.constraints.*;
 
 /**
- * @author Matěj Kovařík
+ * Request payload for creating a review.
  */
 public record ReviewRequestDTO(
         @NotBlank(message = "Comment cannot be empty")

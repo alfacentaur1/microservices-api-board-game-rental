@@ -9,15 +9,26 @@ import java.util.List;
 
 @Component
 /**
- * @author Matěj Kovařík
+ * Client for retrieving loan data from the loan service.
  */
 public class LoanServiceClient {
     private final RestTemplate restTemplate;
 
+    /**
+     * Creates a new loan service client.
+     *
+     * @param restTemplate HTTP client used for remote calls
+     */
     public LoanServiceClient(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
+    /**
+     * Loads all loans for the given user.
+     *
+     * @param userId user identifier
+     * @return list of loans, or an empty list when the remote call fails
+     */
     public List<LoanDTO> getLoansForUser(Long userId) {
         try {
             LoanDTO[] loans = restTemplate.getForObject(
