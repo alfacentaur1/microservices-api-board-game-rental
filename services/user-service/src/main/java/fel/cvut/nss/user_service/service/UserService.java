@@ -18,7 +18,7 @@ import java.util.List;
  * @author Matěj Kovařík
  */
 @Service
-public class UserService {
+public class UserService implements UserServiceInterface {
     private final UserRepository userRepository;
     private final LoanServiceClient loanServiceClient;
 

@@ -6,7 +6,7 @@ import fel.cvut.nss.catalog_service.model.Review;
 import fel.cvut.nss.catalog_service.dto.*;
 import fel.cvut.nss.catalog_service.response.ResponseWrapper;
 import fel.cvut.nss.catalog_service.search.BoardGameDocument;
-import fel.cvut.nss.catalog_service.service.CatalogService;
+import fel.cvut.nss.catalog_service.service.CatalogServiceInterface;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,14 +23,14 @@ import java.util.Map;
  */
 public class CatalogController {
 
-    private final CatalogService catalogService;
+    private final CatalogServiceInterface catalogService;
 
     /**
      * Creates a new catalog controller.
      *
      * @param catalogService service used for catalog operations
      */
-    public CatalogController(CatalogService catalogService) {
+    public CatalogController(CatalogServiceInterface catalogService) {
         this.catalogService = catalogService;
     }
 

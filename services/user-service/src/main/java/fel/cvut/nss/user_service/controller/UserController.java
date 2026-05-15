@@ -2,7 +2,7 @@ package fel.cvut.nss.user_service.controller;
 
 import fel.cvut.nss.user_service.dto.UserDetailDTO;
 import fel.cvut.nss.user_service.dto.UserUpdateDTO;
-import fel.cvut.nss.user_service.service.UserService;
+import fel.cvut.nss.user_service.service.UserServiceInterface;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,14 +15,14 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserService userService;
+    private final UserServiceInterface userService;
 
     /**
      * Creates a new user controller.
      *
      * @param userService service used to manage user profile data
      */
-    public UserController( UserService userService) {
+    public UserController(UserServiceInterface userService) {
         this.userService = userService;
     }
 

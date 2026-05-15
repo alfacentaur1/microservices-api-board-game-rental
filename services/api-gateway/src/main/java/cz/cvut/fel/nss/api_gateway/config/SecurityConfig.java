@@ -28,7 +28,23 @@ public class SecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(auth -> auth
-                        .pathMatchers("/actuator/**").permitAll()
+                        // veřejné cesty, které gateway nepřesměrovává za autorizací
+                        .pathMatchers(
+                                "/actuator/**",
+                                "/api/users/register",
+                                "/api/auth/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                // public catalog endpoints
+                                "/api/catalog",
+                                "/api/catalog/board-games/*",
+                                "/api/catalog/board-games/search",
+                                "/api/catalog/reviews",
+                                // warehouse public endpoints
+                                "/api/warehouse/**",
+                                // loan public endpoints
+                                "/api/loans/**"
+                        ).permitAll()
                         .anyExchange().authenticated())
                 .oauth2Login(Customizer.withDefaults())
                 .oauth2Client(Customizer.withDefaults());
@@ -39,7 +55,7 @@ public class SecurityConfig {
      * Creates a reactive OAuth2 client manager used for token relay.
      *
      * @param clientRegistrationRepository registered OAuth2 clients
-     * @param authorizedClientRepository repository for authorized clients
+     * @param authorizedClientRepository   repository for authorized clients
      * @return configured authorized client manager
      */
     @Bean

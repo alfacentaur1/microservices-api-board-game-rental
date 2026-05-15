@@ -32,8 +32,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/users/register", "/api/auth/login")
-                        .permitAll()
+                        .requestMatchers(
+                                "/api/users/register",
+                                "/api/auth/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/actuator/**",
+                                // warehouse endpoints are public (no role checks in controller)
+                                "/api/warehouse/**"
+                        ).permitAll()
                         .anyRequest()
                         .authenticated()
                 )
