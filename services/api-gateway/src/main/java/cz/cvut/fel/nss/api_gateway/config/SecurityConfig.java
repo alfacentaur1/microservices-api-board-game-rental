@@ -39,7 +39,7 @@ public class SecurityConfig {
      * Creates a reactive OAuth2 client manager used for token relay.
      *
      * @param clientRegistrationRepository registered OAuth2 clients
-     * @param authorizedClientRepository repository for authorized clients
+     * @param authorizedClientRepository   repository for authorized clients
      * @return configured authorized client manager
      */
     @Bean
