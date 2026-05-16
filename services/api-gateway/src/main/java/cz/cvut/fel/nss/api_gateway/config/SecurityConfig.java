@@ -28,7 +28,6 @@ public class SecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(auth -> auth
-                        // veřejné cesty, které gateway nepřesměrovává za autorizací
                         .pathMatchers(
                                 "/actuator/**",
                                 "/api/users/register",

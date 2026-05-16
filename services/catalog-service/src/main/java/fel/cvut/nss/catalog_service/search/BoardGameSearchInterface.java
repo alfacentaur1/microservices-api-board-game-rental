@@ -2,11 +2,13 @@ package fel.cvut.nss.catalog_service.search;
 
 import fel.cvut.nss.catalog_service.dto.BoardGameSearchDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Contract for board game search operations backed by search storage.
+ * Supports multiple query types: by category, name, manufacturer, and price range.
  */
 public interface BoardGameSearchInterface {
 
@@ -32,4 +34,29 @@ public interface BoardGameSearchInterface {
 	 * @return list of matching searchable records
 	 */
 	List<BoardGameSearchDTO> findByCategories(String category);
+
+	/**
+	 * Finds searchable board games by name (full-text search).
+	 *
+	 * @param name board game name (partial match supported)
+	 * @return list of matching searchable records
+	 */
+	List<BoardGameSearchDTO> findByName(String name);
+
+	/**
+	 * Finds searchable board games by manufacturer.
+	 *
+	 * @param manufacturer manufacturer name
+	 * @return list of matching searchable records
+	 */
+	List<BoardGameSearchDTO> findByManufacturer(String manufacturer);
+
+	/**
+	 * Finds searchable board games within a price range.
+	 *
+	 * @param minPrice minimum price (inclusive)
+	 * @param maxPrice maximum price (inclusive)
+	 * @return list of matching searchable records
+	 */
+	List<BoardGameSearchDTO> findByPriceRange(BigDecimal minPrice, BigDecimal maxPrice);
 }

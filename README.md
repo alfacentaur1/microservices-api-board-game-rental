@@ -1,93 +1,165 @@
-# nss-board-game-rental
+# Board Game Rental
 
+Krátký README pro kontrolu v GitLabu. Detailní popis je v `README_PROJEKT.md`.
 
+## Použité technologie
+- **Jazyk / platforma:** Java 21
+- **Framework:** Spring Boot / Spring Cloud
+- **API:** REST
+- **DB:** relační databáze přes Spring Data JPA + H2
+- **Security:** OAuth2 / JWT přes Keycloak
+- **Messaging:** Kafka
+- **Cache:** Hazelcast
+- **Search:** Elasticsearch
+- **Architektura:** microservices + event-driven komunikace (Kafka)
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+## Jak projekt vybuildit a spustit
+### Build
+```powershell
+.\mvnw.cmd clean package -DskipTests
 ```
-cd existing_repo
-git remote add origin https://gitlab.fel.cvut.cz/kopecfi3/nss-board-game-rental.git
-git branch -M main
-git push -uf origin main
+
+### Testy
+```powershell
+.\mvnw.cmd test
 ```
 
-## Integrate with your tools
+### Spuštění infrastruktury a služeb
+```powershell
+docker-compose up -d
+```
 
-* [Set up project integrations](https://gitlab.fel.cvut.cz/kopecfi3/nss-board-game-rental/-/settings/integrations)
+### Zastavení / vyčištění
+```powershell
+docker-compose down
+docker-compose down -v
+```
 
-## Collaborate with your team
+### Poznámky k inicializaci
+- Keycloak admin účet je v `docker-compose.yml`: `admin / admin`
+- Startuje se přes `docker-compose.yml` a `infra/application.yml`
+- Po prvním spuštění se doménová data zakládají přes API nebo testy; v repu není `data.sql`
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Kde co najdeš v kódu
+- `services/api-gateway` – gateway, routování, OAuth2, token relay
+- `services/user-service` – registrace, login, správa uživatelů
+- `services/catalog-service` – katalog her, recenze, Elasticsearch, cache, logging interceptor
+- `services/warehouse-service` – sklad, položky, integrace na katalog/loan
+- `services/loan-service` – žádosti o půjčku, Kafka producer/consumer, state machine
+- `services/discovery-server` – Eureka registry
 
-## Test and Deploy
+## Povinné body zadání – co je hotové a kde to je
+| Požadavek | Stav | Kde to hledat |
+|---|:---:|---|
+| Vhodná technologie a jazyk | ✅ | `pom.xml`, `services/*/pom.xml` |
+| README s popisem co je hotové | ✅ | tento soubor + `README_PROJEKT.md` |
+| Použití DB | ✅ | `services/*/src/main/java/.../model`, `repository`, `pom.xml` |
+| Vhodná architektura | ✅ | microservices + Kafka event-driven flow |
+| Inicializační postup | ✅ | `docker-compose.yml`, sekce výše |
+| 4 use cases implementované | ✅ | UC1–UC4 níže |
+| Min. 5 design patternů | ✅ | viz sekce níže |
 
-Use the built-in continuous integration in GitLab.
+## Volitelné body – stav
+| Požadavek | Stav | Kde to hledat |
+|---|:---:|---|
+| Cache | ✅ | `services/catalog-service/.../service/CatalogService.java`, `services/warehouse-service/.../service/WarehouseService.java`, `HazelcastConfig.java` |
+| Messaging (Kafka/JMS) | ✅ | `services/loan-service/.../kafka`, `services/user-service/.../kafka`, `services/warehouse-service/.../kafka` |
+| Security | ✅ | `services/*/src/main/resources/application.yml`, `services/*/config/SecurityConfig.java` |
+| REST | ✅ | všechny controllery |
+| Elasticsearch | ✅ | `services/catalog-service/.../search`, `services/catalog-service/pom.xml` |
+| Interceptor | ✅ | `services/catalog-service/.../interceptor/LoggingInterceptor.java` + `config/WebMvcConfig.java` |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Endpointy, které máš volat pro kontrolu
+Vybrané endpointy jsou **schválně veřejné**, aby šly jednoduše volat při kontrole, ukázce a testování bez složitého nastavování tokenu u každého kroku.
 
-***
+### UC1 – registrace a login
+- `POST /api/auth/register`
+- `POST /api/auth/login`
 
-# Editing this README
+**Kde:** `services/user-service/src/main/java/.../controller/AuthController.java`
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### UC2 – prohlížení katalogu
+- `GET /api/catalog`
+- `GET /api/catalog/board-games/{gameId}`
+- `GET /api/catalog/reviews`
 
-## Suggestions for a good README
+**Kde:** `services/catalog-service/src/main/java/.../controller/CatalogController.java`
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### UC3 – vyhledávání přes Elasticsearch
+- `GET /api/catalog/board-games/search?category=Strategy`
 
-## Name
-Choose a self-explaining name for your project.
+**Kde:** `services/catalog-service/src/main/java/.../search`, `services/catalog-service/src/main/resources/application.yml`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### UC4 – půjčka + Kafka
+- `POST /api/loans/request` – producer event do `loan-events`
+- `GET /api/loans/requests` – kontrola žádostí
+- `PUT /api/loans/requests/{loanId}/approve` – spustí saga a `payment-events`
+- `PUT /api/loans/requests/{loanId}/reject`
+- `PUT /api/loans/{loanId}/return`
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+**Kde:** `services/loan-service/src/main/java/.../controller/BoardGameLoanController.java`, `.../kafka/LoanEventProducer.java`, `.../kafka/LoanSagaEventListener.java`
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Cache – aktivní GET body ke kontrole
+Aktivní cache je přes `@Cacheable`.
+- `GET /api/catalog` → cache `boardGames`
+- `GET /api/catalog/reviews` → cache `reviews`
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Další cacheované metody jsou v servisech:
+- `services/catalog-service/src/main/java/.../service/CatalogService.java`
+- `services/warehouse-service/src/main/java/.../service/WarehouseService.java`
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Pasivní cache zde není implementovaná.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Kafka – jak ověřit producer/consumer
+I tady jsou kontrolní endpointy nastavené tak, aby se daly snadno vyvolat ručně; samotná Kafka je pak vidět v topicu a v konzumentských logách.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Producer
+1. Zavolej `POST /api/loans/request`
+2. Sleduj topic `loan-events`
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Consumer
+1. Zavolej `PUT /api/loans/requests/{loanId}/approve`
+2. Sleduj topic `payment-events`
+3. Konzumenti jsou i v:
+   - `services/user-service/src/main/java/.../kafka/LoanEventListener.java`
+   - `services/warehouse-service/src/main/java/.../kafka/LoanEventListener.java`
+   - `services/loan-service/src/main/java/.../kafka/LoanSagaEventListener.java`
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Security
+- Implementace: **OAuth2 Resource Server + JWT přes Keycloak**
+- Konfigurace: `services/*/src/main/resources/application.yml`
+- Security třídy: `services/*/src/main/java/.../config/SecurityConfig.java`
+- Gateway: `services/api-gateway/src/main/java/cz/cvut/fel/nss/api_gateway/config/SecurityConfig.java`
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Interceptor
+- Logging interceptor: `services/catalog-service/src/main/java/fel/cvut/nss/catalog_service/interceptor/LoggingInterceptor.java`
+- Registrace: `services/catalog-service/src/main/java/fel/cvut/nss/catalog_service/config/WebMvcConfig.java`
+- Co dělá: loguje incoming request a response status
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Design patterns
+Bez separátního `patterns` balíčku, vše je tam, kde se používá.
 
-## License
-For open source projects, say how it is licensed.
+- **Factory** – `services/user-service/src/main/java/fel/cvut/nss/user_service/factory/UserFactory.java`
+- **Strategy** – `services/user-service/src/main/java/fel/cvut/nss/user_service/service/*Karma*Strategy.java`
+- **Template Method** – `services/catalog-service/src/main/java/fel/cvut/nss/catalog_service/template/AbstractBoardGameSearchSyncTemplate.java`
+- **Observer** – `services/loan-service/src/main/java/fel/cvut/nss/loan_service/observer/*`
+- **State** – `services/loan-service/src/main/java/fel/cvut/nss/loan_service/state/*`
+- **Interface/abstrakce** – `services/*/src/main/java/.../service/*Interface.java`
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Use cases implementované
+- **UC1:** registrace + login uživatele
+- **UC2:** prohlížení katalogu her
+- **UC3:** vyhledávání her přes Elasticsearch
+- **UC4:** vytvoření / schválení / zamítnutí půjčky a Kafka flow
+
+## GitLab checklist
+Tohle má být v GitLabu k odevzdání a kontrole:
+- feature větve
+- merge requesty
+- release větev s verzí
+- commity od každého člena týmu
+
+---
+
+Pokud chceš detailní vysvětlení endpointů nebo flow, otevři `README_PROJEKT.md`.
+

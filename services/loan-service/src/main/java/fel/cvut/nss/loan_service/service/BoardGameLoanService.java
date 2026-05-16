@@ -26,7 +26,7 @@ import java.util.List;
  * Handles the business logic for creating, approving, rejecting, and returning loans.
  */
 @Service
-public class BoardGameLoanService {
+public class BoardGameLoanService implements LoanServiceInterface {
     private static final int MIN_KARMA_TO_BORROW = 70;
 
     private final BoardGameLoanRepository boardGameLoanRepository;

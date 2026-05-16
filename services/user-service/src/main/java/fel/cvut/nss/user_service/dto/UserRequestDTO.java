@@ -39,6 +39,6 @@ public record UserRequestDTO(
         @NotBlank(message = "Street number is required")
         String streetNumber,
 
-        @NotBlank(message = "User role is required")
+        @NotNull(message = "User role is required")
         USER_ROLE userRole
 ) {}

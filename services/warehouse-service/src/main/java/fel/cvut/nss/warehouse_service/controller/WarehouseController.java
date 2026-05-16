@@ -3,11 +3,12 @@ package fel.cvut.nss.warehouse_service.controller;
 import fel.cvut.nss.warehouse_service.dto.*;
 import fel.cvut.nss.warehouse_service.model.BoardGameItem;
 import fel.cvut.nss.warehouse_service.response.ResponseWrapper;
-import fel.cvut.nss.warehouse_service.service.WarehouseService;
+import fel.cvut.nss.warehouse_service.service.WarehouseServiceInterface;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -19,9 +20,9 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/warehouse")
-public final class WarehouseController {
+public class WarehouseController {
 
-    private final WarehouseService warehouseService;
+    private final WarehouseServiceInterface warehouseService;
 
     /**
      * Creates a controller with the warehouse service dependency.
@@ -29,7 +30,7 @@ public final class WarehouseController {
      * @param warehouseService service handling warehouse operations
      */
     @Autowired
-    public WarehouseController(WarehouseService warehouseService) {
+    public WarehouseController(WarehouseServiceInterface warehouseService) {
         this.warehouseService = warehouseService;
     }
 
@@ -52,6 +53,7 @@ public final class WarehouseController {
      * @param name requested warehouse name
      * @return wrapped created warehouse response
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/")
     public ResponseEntity<Map<String, Object>> createWarehouse(@RequestBody String name) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -65,6 +67,7 @@ public final class WarehouseController {
      * @param warehouseRequestDTO warehouse update data
      * @return empty successful response
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/")
     public ResponseEntity<Map<String, Object>> editWarehouse (@Valid @RequestBody WarehouseRequestDTO warehouseRequestDTO) {
         warehouseService.updateWarehouse(
@@ -81,6 +84,7 @@ public final class WarehouseController {
      * @param boardGameItemRequestDTO item creation data
      * @return wrapped created item response
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/items/")
     public ResponseEntity<Map<String, Object>> addItem(@Valid @RequestBody BoardGameItemRequestDTO boardGameItemRequestDTO) {
         ResponseWrapper wrapper = new ResponseWrapper();
@@ -108,6 +112,7 @@ public final class WarehouseController {
      * @param id board game item identifier
      * @return empty successful response
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/items/{id}")
     public ResponseEntity<Map<String, Object>> deleteItem(@PathVariable Long id) {
         warehouseService.deleteItem(id);

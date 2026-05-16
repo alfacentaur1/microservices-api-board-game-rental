@@ -1,8 +1,8 @@
 package fel.cvut.nss.user_service.service;
 
+import fel.cvut.nss.user_service.factory.UserFactory;
 import fel.cvut.nss.user_service.dto.UserRequestDTO;
 import fel.cvut.nss.user_service.exception.UserAlreadyExistsException;
-import fel.cvut.nss.user_service.model.Address;
 import fel.cvut.nss.user_service.model.USER_ROLE;
 import fel.cvut.nss.user_service.model.User;
 import fel.cvut.nss.user_service.repository.UserRepository;
@@ -22,13 +22,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service
 /**
- * @author Matěj Kovařík
+ * Service that manages Keycloak-backed authentication and local user provisioning.
  */
+@Service
 public class KeycloakUserService {
 
     private final UserRepository userRepository;
+    private final UserFactory userFactory;
 
     @Value("${keycloak.server-url}")
     private String serverUrl;
@@ -41,8 +42,9 @@ public class KeycloakUserService {
      *
      * @param userRepository repository used to persist local user data
      */
-    public KeycloakUserService(UserRepository userRepository) {
+    public KeycloakUserService(UserRepository userRepository, UserFactory userFactory) {
         this.userRepository = userRepository;
+        this.userFactory = userFactory;
     }
 
     /**
@@ -159,22 +161,7 @@ public class KeycloakUserService {
         RoleRepresentation roleRepresentation = keycloak.realm(realm).roles().get(role.name()).toRepresentation();
         keycloak.realm(realm).users().get(userId).roles().realmLevel().add(List.of(roleRepresentation));
 
-        User user = new User();
-        user.setEmail(dto.email());
-        user.setUsername(dto.username());
-        user.setPhoneNumber(dto.phoneNumber());
-        user.setKarma(0);
-        user.setUserRole(role);
-
-        Address address = new Address();
-        address.setCity(dto.city());
-        address.setCountry(dto.country());
-        address.setPostalCode(dto.postalCode());
-        address.setStreet(dto.street());
-        address.setStreetNumber(dto.streetNumber());
-
-        user.setAddress(address);
-
+        User user = userFactory.createRegisteredUser(dto, role);
         return userRepository.save(user);
     }
 }

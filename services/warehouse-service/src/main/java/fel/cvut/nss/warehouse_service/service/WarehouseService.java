@@ -27,7 +27,7 @@ import java.util.Objects;
  */
 @Log
 @Service
-public class WarehouseService {
+public class WarehouseService implements WarehouseServiceInterface {
     private final WarehouseRepository warehouseRepository;
     private final BoardGameItemRepository boardGameItemRepository;
     private final CatalogServiceClient catalogServiceClient;

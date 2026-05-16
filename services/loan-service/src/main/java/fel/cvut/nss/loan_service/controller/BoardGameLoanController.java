@@ -5,10 +5,11 @@ import fel.cvut.nss.loan_service.dto.CreateLoanRequestDTO;
 import fel.cvut.nss.loan_service.dto.UserInternalDTO;
 import fel.cvut.nss.loan_service.model.BoardGameLoan;
 import fel.cvut.nss.loan_service.response.ResponseWrapper;
-import fel.cvut.nss.loan_service.service.BoardGameLoanService;
+import fel.cvut.nss.loan_service.service.LoanServiceInterface;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -22,14 +23,14 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/loans")
 public class BoardGameLoanController {
-    private final BoardGameLoanService loanService;
+    private final LoanServiceInterface loanService;
 
     /**
      * Creates a new BoardGameLoanController.
      *
      * @param loanService the service used for loan operations
      */
-    public BoardGameLoanController(BoardGameLoanService loanService) {
+    public BoardGameLoanController(LoanServiceInterface loanService) {
         this.loanService = loanService;
     }
 
@@ -59,6 +60,7 @@ public class BoardGameLoanController {
      *
      * @return HTTP 200 with a list of pending loan requests
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/requests")
     public ResponseEntity<Map<String, Object>> getAllLoanRequests() {
         List<BoardGameLoanResponseDTO> responseData = loanService.getAllLoanRequests();

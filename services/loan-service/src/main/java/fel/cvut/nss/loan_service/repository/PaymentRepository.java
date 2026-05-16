@@ -19,5 +19,5 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
      * @param loanId the ID of the related board game loan
      * @return an Optional containing the matching Payment, if found
      */
-    Optional<Payment> findByLoanId(Long loanId);
+    Optional<Payment> findByBoardGameLoanId(Long loanId);
 }
