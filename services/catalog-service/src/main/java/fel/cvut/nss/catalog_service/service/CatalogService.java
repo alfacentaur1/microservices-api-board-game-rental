@@ -14,7 +14,7 @@ import fel.cvut.nss.catalog_service.repository.BoardGameRepository;
 import fel.cvut.nss.catalog_service.repository.CategoryRepository;
 import fel.cvut.nss.catalog_service.repository.ReviewRepository;
 import fel.cvut.nss.catalog_service.search.BoardGameDocument;
-import fel.cvut.nss.catalog_service.search.BoardGameSearchInterface;
+import fel.cvut.nss.catalog_service.search.BoardGameSearchRepository;
 import jakarta.transaction.Transactional;
 import lombok.extern.java.Log;
 import org.springframework.cache.annotation.CacheEvict;
@@ -31,13 +31,13 @@ import java.util.stream.Collectors;
 /**
  * @author Matěj Kovařík
  */
-public class CatalogService implements CatalogServiceInterface {
+public class CatalogService {
     private final CategoryRepository categoryRepository;
     private final BoardGameRepository boardGameRepository;
     private final ReviewRepository reviewRepository;
     private final UserServiceClient userServiceClient;
     private final WarehouseServiceClient warehouseServiceClient;
-    private final BoardGameSearchInterface boardGameSearchService;
+    private final BoardGameSearchRepository boardGameSearchRepository;
 
     /**
      * Creates a new catalog service.
@@ -47,20 +47,20 @@ public class CatalogService implements CatalogServiceInterface {
      * @param reviewRepository repository for reviews
      * @param userServiceClient client used to update user karma
      * @param warehouseServiceClient client used to fetch warehouse stock data
-     * @param boardGameSearchService search service used for board game indexing and querying
+     * @param boardGameSearchRepository Elasticsearch repository for board game search
      */
     public CatalogService(CategoryRepository categoryRepository,
                           BoardGameRepository boardGameRepository,
                           ReviewRepository reviewRepository,
                           UserServiceClient userServiceClient,
                           WarehouseServiceClient warehouseServiceClient,
-                          BoardGameSearchInterface boardGameSearchService) {
+                          BoardGameSearchRepository boardGameSearchRepository) {
         this.categoryRepository = categoryRepository;
         this.boardGameRepository = boardGameRepository;
         this.reviewRepository = reviewRepository;
         this.userServiceClient = userServiceClient;
         this.warehouseServiceClient = warehouseServiceClient;
-        this.boardGameSearchService = boardGameSearchService;
+        this.boardGameSearchRepository = boardGameSearchRepository;
     }
 
     /**
@@ -108,7 +108,12 @@ public class CatalogService implements CatalogServiceInterface {
 
         BoardGame savedGame = boardGameRepository.save(game);
         try {
-            boardGameSearchService.save(toSearchDTO(savedGame));
+            BoardGameDocument doc = new BoardGameDocument();
+            doc.setId(savedGame.getId());
+            doc.setName(savedGame.getName());
+            doc.setCategories(savedGame.getCategories().stream()
+                    .map(Category::getName).toList());
+            boardGameSearchRepository.save(doc);
         } catch (Exception e) {
             log.warning("Failed to sync board game to Elasticsearch, id=" + savedGame.getId() + ": " + e.getMessage());
         }
@@ -192,7 +197,13 @@ public class CatalogService implements CatalogServiceInterface {
         game.getCategories().add(category);
         BoardGame savedGame = boardGameRepository.save(game);
         try {
-            boardGameSearchService.save(toSearchDTO(savedGame));
+            BoardGameDocument doc = boardGameSearchRepository.findById(boardGameId)
+                    .orElse(new BoardGameDocument());
+            doc.setId(savedGame.getId());
+            doc.setName(savedGame.getName());
+            doc.setCategories(savedGame.getCategories().stream()
+                    .map(Category::getName).toList());
+            boardGameSearchRepository.save(doc);
         } catch (Exception e) {
             log.warning("Failed to sync board game to Elasticsearch, id=" + boardGameId + ": " + e.getMessage());
         }
@@ -208,27 +219,11 @@ public class CatalogService implements CatalogServiceInterface {
      * @throws CategoryNotFoundException when the category does not exist in search storage
      */
     public List<BoardGameDocument> searchByCategory(String category) {
-        List<BoardGameDocument> results = boardGameSearchService.findByCategories(category).stream()
-                .map(dto -> {
-                    BoardGameDocument doc = new BoardGameDocument();
-                    doc.setId(dto.id());
-                    doc.setName(dto.name());
-                    doc.setCategories(dto.categories());
-                    return doc;
-                })
-                .toList();
+        List<BoardGameDocument> results = boardGameSearchRepository.findByCategories(category);
         if (results.isEmpty()) {
             throw new CategoryNotFoundException("Category with name " + category + " not found");
         }
         return results;
-    }
-
-    private BoardGameSearchDTO toSearchDTO(BoardGame boardGame) {
-        return new BoardGameSearchDTO(
-                boardGame.getId(),
-                boardGame.getName(),
-                boardGame.getCategories().stream().map(Category::getName).toList()
-        );
     }
 
     /**

@@ -9,6 +9,7 @@ import fel.cvut.nss.user_service.model.Address;
 import fel.cvut.nss.user_service.model.USER_ROLE;
 import fel.cvut.nss.user_service.model.User;
 import fel.cvut.nss.user_service.repository.UserRepository;
+import fel.cvut.nss.user_service.strategy.KarmaAdjustmentStrategy;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,8 @@ import java.util.List;
 public class UserService implements UserServiceInterface {
     private final UserRepository userRepository;
     private final LoanServiceClient loanServiceClient;
+    private final KarmaAdjustmentStrategy decreaseKarmaStrategy;
+    private final KarmaAdjustmentStrategy increaseKarmaStrategy;
 
     /**
      * Creates a new user service.
@@ -28,9 +31,14 @@ public class UserService implements UserServiceInterface {
      * @param userRepository repository used to persist users
      * @param loanServiceClient client used to fetch loan data for user details
      */
-    public UserService(UserRepository userRepository, LoanServiceClient loanServiceClient) {
+    public UserService(UserRepository userRepository,
+                       LoanServiceClient loanServiceClient,
+                       fel.cvut.nss.user_service.strategy.DecreaseKarmaStrategy decreaseKarmaStrategy,
+                       fel.cvut.nss.user_service.strategy.IncreaseKarmaStrategy increaseKarmaStrategy) {
         this.userRepository = userRepository;
         this.loanServiceClient = loanServiceClient;
+        this.decreaseKarmaStrategy = decreaseKarmaStrategy;
+        this.increaseKarmaStrategy = increaseKarmaStrategy;
     }
 
     /**
@@ -41,10 +49,7 @@ public class UserService implements UserServiceInterface {
      */
     @Transactional
     public void decreaseKarma(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException(userId));
-        user.setKarma(user.getKarma() - 5);
-        userRepository.save(user);
+        adjustKarma(userId, decreaseKarmaStrategy);
     }
 
     /**
@@ -56,9 +61,19 @@ public class UserService implements UserServiceInterface {
      */
     @Transactional
     public void increaseKarma(Long userId) {
+        adjustKarma(userId, increaseKarmaStrategy);
+    }
+
+    /**
+     * Loads a user, applies the requested karma strategy, and stores the result.
+     *
+     * @param userId identifier of the user to update
+     * @param strategy karma adjustment strategy to apply
+     */
+    private void adjustKarma(Long userId, KarmaAdjustmentStrategy strategy) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
-        user.setKarma(user.getKarma() + 5);
+        strategy.apply(user);
         userRepository.save(user);
     }
 

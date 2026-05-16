@@ -9,6 +9,8 @@ import fel.cvut.nss.user_service.model.Address;
 import fel.cvut.nss.user_service.model.USER_ROLE;
 import fel.cvut.nss.user_service.model.User;
 import fel.cvut.nss.user_service.repository.UserRepository;
+import fel.cvut.nss.user_service.strategy.DecreaseKarmaStrategy;
+import fel.cvut.nss.user_service.strategy.IncreaseKarmaStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,8 +23,10 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doAnswer;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -33,17 +37,28 @@ class UserServiceTest {
     @Mock
     private LoanServiceClient loanServiceClient;
 
+    @Mock
+    private DecreaseKarmaStrategy decreaseKarmaStrategy;
+
+    @Mock
+    private IncreaseKarmaStrategy increaseKarmaStrategy;
+
     private UserService userService;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, loanServiceClient);
+        userService = new UserService(userRepository, loanServiceClient, decreaseKarmaStrategy, increaseKarmaStrategy);
     }
 
     @Test
     void decreaseKarma_existingUser_decreasesAndSaves() {
         User user = buildUser(1L, "player1", 20);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        doAnswer(invocation -> {
+            User target = invocation.getArgument(0);
+            target.setKarma(target.getKarma() - 5);
+            return null;
+        }).when(decreaseKarmaStrategy).apply(any(User.class));
 
         userService.decreaseKarma(1L);
 
