@@ -1,0 +1,95 @@
+# GitLab CI/CD Pipeline for Board Game Rental
+# Multi-module Maven project with validation and automated testing
+
+stages:
+  - validate
+  - test
+  - build
+  - deploy
+
+variables:
+  MAVEN_CLI_OPTS: "-B -ntp"
+  MAVEN_OPTS: "-Xmx3072m -Xms1024m"
+
+cache:
+  key: "maven-${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+
+# Validation: Check for SNAPSHOT in pom files (fail on release branches)
+check-no-snapshot:
+  stage: validate
+  image: alpine:latest
+  script:
+    - apk add --no-cache grep
+    - |
+      if grep -R --exclude-dir=target --exclude-dir=.git -n "SNAPSHOT" . | grep -E "\.(xml|properties|yaml):" ; then
+        echo "ERROR: Found -SNAPSHOT in configuration files. Please remove snapshot versions before release."
+        exit 1
+      else
+        echo "✓ No SNAPSHOT occurrences found in configuration files."
+      fi
+  only:
+    - main
+    - release/*
+    - tags
+
+# Test stage: Run all unit and integration tests
+maven-test:
+  stage: test
+  image: maven:3.8-jdk-17
+  script:
+    - mvn $MAVEN_CLI_OPTS clean test
+  artifacts:
+    when: always
+    reports:
+      junit: "**/target/surefire-reports/*.xml"
+    paths:
+      - "**/target/surefire-reports/"
+    expire_in: 1 week
+  except:
+    - schedules
+
+# Build stage: Full Maven build with verification
+maven-build:
+  stage: build
+  image: maven:3.8-jdk-17
+  script:
+    - mvn $MAVEN_CLI_OPTS clean verify
+  artifacts:
+    paths:
+      - services/**/target/*.jar
+      - services/**/target/*.war
+    exclude:
+      - "**/target/**/*.original"
+    expire_in: 30 days
+  only:
+    - main
+    - develop
+    - release/*
+    - tags
+
+# Optional: Build Docker images for services
+build-docker:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Docker build stage (optional - configure as needed)"
+  only:
+    - main
+    - tags
+  when: manual
+
+# Optional: Deploy to staging/production
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deployment stage (configure deployment as needed)"
+  only:
+    - main
+    - tags
+  when: manual
+
