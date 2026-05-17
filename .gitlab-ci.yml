@@ -10,6 +10,7 @@ stages:
 variables:
   MAVEN_CLI_OPTS: "-B -ntp"
   MAVEN_OPTS: "-Xmx3072m -Xms1024m"
+  # Ensure Java 21 is used on all stages
 
 cache:
   key: "maven-${CI_COMMIT_REF_SLUG}"
