@@ -37,7 +37,7 @@ check-no-snapshot:
 # Test stage: Run all unit and integration tests
 maven-test:
   stage: test
-  image: maven:3.8-openjdk-17
+  image: maven:3.9-eclipse-temurin-21
   script:
     - mvn $MAVEN_CLI_OPTS clean test
   artifacts:
@@ -53,7 +53,7 @@ maven-test:
 # Build stage: Full Maven build with verification
 maven-build:
   stage: build
-  image: maven:3.8-openjdk-17
+  image: maven:3.9-eclipse-temurin-21
   script:
     - mvn $MAVEN_CLI_OPTS clean verify
   artifacts:
